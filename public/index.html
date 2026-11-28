@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高校学生活动管理 · 管理端</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="intro" aria-label="系统介绍">
+      <div class="brand"><span class="brand-mark">A</span><span>校园活动 · 管理端</span></div>
+      <div class="intro-body">
+        <p class="eyebrow">CAMPUS ACTIVITY SYSTEM</p>
+        <h1>让每场活动<br><em>有序发生。</em></h1>
+        <p class="intro-copy">从活动发布到报名、签到和统计，团队将按增量逐步交付。当前版本已提供安全的管理员入口与可扩展的数据结构。</p>
+        <div class="steps" aria-label="交付进度">
+          <div class="step current"><span>01</span><strong>项目基础与登录</strong><small>当前版本</small></div>
+          <div class="step"><span>02</span><strong>活动创建与发布</strong></div>
+          <div class="step"><span>03</span><strong>公开报名</strong></div>
+          <div class="step"><span>04</span><strong>扫码签到</strong></div>
+          <div class="step"><span>05</span><strong>统计与导出</strong></div>
+        </div>
+      </div>
+      <p class="intro-foot">高校学生活动全流程管理系统 · 第一增量</p>
+    </section>
+
+    <section class="workspace" aria-live="polite">
+      <div class="mobile-brand"><span class="brand-mark">A</span><span>校园活动 · 管理端</span></div>
+      <div id="loading" class="card loading">正在检查登录状态…</div>
+      <div id="login-view" class="card" hidden>
+        <div class="card-icon" aria-hidden="true">↗</div>
+        <p class="eyebrow">ADMIN SIGN IN</p>
+        <h2>欢迎回来</h2>
+        <p class="card-copy">请使用管理员账号进入管理端。</p>
+        <form id="login-form">
+          <label for="username">账号</label>
+          <input id="username" name="username" autocomplete="username" placeholder="请输入管理员账号" required maxlength="50">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+          <p id="login-error" class="error" role="alert" hidden></p>
+          <button id="login-button" class="primary" type="submit">登录管理端 <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="hint">测试账号由初始化脚本创建；密码在运行脚本时显示。</p>
+      </div>
+      <div id="dashboard-view" class="card dashboard" hidden>
+        <div class="dash-head"><div class="card-icon" aria-hidden="true">✓</div><button id="logout-button" class="text-button" type="button">退出登录</button></div>
+        <p class="eyebrow">INCREMENT 01 · READY</p>
+        <h2>管理端已就绪</h2>
+        <p class="card-copy">你好，<strong id="display-name"></strong>。登录状态由服务端验证，刷新页面后仍可继续使用。</p>
+        <div class="status-row"><span class="status-dot"></span><span>身份验证已通过</span><span id="display-role" class="role-tag"></span></div>
+        <div class="next-panel"><span>下一增量</span><strong>活动创建、发布与宣传页</strong><p>活动管理功能将在第二版接入。当前版本已提供管理员身份和数据库结构，供下一位成员继续开发。</p></div>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
