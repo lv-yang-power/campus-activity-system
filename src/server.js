@@ -1,10 +1,10 @@
 const { createApp } = require('./app');
 const { pool } = require('./db');
-const { port, production } = require('./config');
+const { port, production, publicBaseUrl } = require('./config');
 
 async function start() {
   await pool.query('SELECT 1');
-  const server = createApp(pool, { production }).listen(port, '0.0.0.0', () => {
+  const server = createApp(pool, { production, publicBaseUrl }).listen(port, '0.0.0.0', () => {
     console.log(`服务已启动：http://localhost:${port}`);
   });
   const shutdown = async () => {

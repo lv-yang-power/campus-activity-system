@@ -14,9 +14,19 @@ if (!/^[a-z][a-z0-9_]*$/i.test(database)) {
   throw new Error('DB_NAME 只能包含字母、数字和下划线，且必须以字母开头');
 }
 
+let publicBaseUrl = '';
+if (process.env.PUBLIC_BASE_URL) {
+  const url = new URL(process.env.PUBLIC_BASE_URL);
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+    throw new Error('PUBLIC_BASE_URL 必须是手机可访问的 http/https 站点地址，不包含路径、账号或查询参数');
+  }
+  publicBaseUrl = url.origin;
+}
+
 module.exports = {
   port: positiveInteger(process.env.PORT, 3000, 'PORT'),
   production: process.env.NODE_ENV === 'production',
+  publicBaseUrl,
   db: {
     host: process.env.DB_HOST || '127.0.0.1',
     port: positiveInteger(process.env.DB_PORT, 3306, 'DB_PORT'),

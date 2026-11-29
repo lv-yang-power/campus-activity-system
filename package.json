@@ -1,14 +1,15 @@
 {
   "name": "campus-activity-system",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "高校学生活动全流程管理系统 - 第一增量",
+  "description": "高校学生活动全流程管理系统 - 第二增量：活动管理、发布与宣传页",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:migrate": "node scripts/migrate.js",
     "db:seed-admin": "node scripts/seed-admin.js",
-    "test": "node --test"
+    "test": "node --test test/*.test.js",
+    "test:mysql": "node scripts/test-mysql.js"
   },
   "engines": {
     "node": ">=20"
@@ -17,6 +18,11 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "express": "^4.22.3",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
   }
 }
