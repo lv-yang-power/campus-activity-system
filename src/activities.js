@@ -202,6 +202,9 @@ function activityRoutes(pool, { publicBaseUrl = '' } = {}) {
       if (!types.length) throw problem(400, 'INVALID_TYPE', '活动类型不存在');
       const [counts] = await db.execute("SELECT COUNT(*) AS total FROM registrations WHERE activity_id = ? AND status = 'active'", [activity.id]);
       if (data.capacity < Number(counts[0].total)) throw problem(409, 'CAPACITY_TOO_SMALL', '人数上限不能小于当前有效报名人数');
+      if (activity.checkin_ends_at && time(data.ends_at) < time(activity.checkin_ends_at)) {
+        throw problem(409, 'ACTIVITY_END_BEFORE_CHECKIN', '活动结束时间不能早于已设置的签到结束时间，请先调整签到时段');
+      }
       await db.execute(`UPDATE activities SET ${fields.map((f) => `${f} = ?`).join(', ')} WHERE id = ?`, [...fields.map((f) => data[f]), activity.id]);
     });
     ok(res, result);

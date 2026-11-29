@@ -78,6 +78,26 @@
     <p id="roster-empty" class="muted" hidden>暂无报名记录。</p>
     <p class="roster-scroll-hint">左右滑动表格可查看完整名单</p>
   </dialog>
+  <dialog id="checkin-dialog" class="checkin-dialog" aria-labelledby="checkin-dialog-title">
+    <div class="dialog-heading"><div><p class="eyebrow">ON-SITE CHECK-IN</p><h2 id="checkin-dialog-title">签到二维码</h2></div><button id="close-checkin" class="icon-button" aria-label="关闭签到设置" type="button">×</button></div>
+    <p id="checkin-dialog-subtitle" class="muted"></p>
+    <form id="checkin-settings-form" class="checkin-settings">
+      <div><label for="checkin-start">签到开始时间</label><input id="checkin-start" name="checkin_starts_at" type="datetime-local" required></div>
+      <div><label for="checkin-end">签到结束时间</label><input id="checkin-end" name="checkin_ends_at" type="datetime-local" required></div>
+      <div class="full"><label for="checkin-mode">二维码模式</label><select id="checkin-mode" name="mode"><option value="static">静态签到码</option><option value="dynamic">30 秒动态签到码（防转发）</option></select></div>
+      <p class="hint full">签到结束时间不能晚于活动结束时间。动态码每 30 秒更新，服务端接受当前及上一有效期。</p>
+      <p id="checkin-settings-error" class="error full" role="alert" hidden></p>
+      <div class="full checkin-actions"><button id="save-checkin-settings" class="primary" type="submit">保存并生成</button></div>
+    </form>
+    <div class="checkin-qr-wrap">
+      <img id="checkin-qr" width="232" height="232" alt="活动签到二维码">
+      <p id="checkin-countdown" class="checkin-countdown"></p>
+    </div>
+    <label for="checkin-url">签到链接</label>
+    <input id="checkin-url" class="checkin-link" readonly>
+    <p id="checkin-message" class="success" role="status" hidden></p>
+    <div class="checkin-actions"><button id="copy-checkin-link" class="secondary" type="button">复制链接</button><a id="download-checkin-qr" class="secondary" download="activity-checkin-qr.png">保存二维码</a><a id="open-checkin-page" class="primary" target="_blank" rel="noopener">打开签到页 ↗</a></div>
+  </dialog>
   <script src="/app.js" defer></script>
 </body>
 </html>

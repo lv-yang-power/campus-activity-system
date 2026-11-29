@@ -4,6 +4,7 @@ const { authRoutes, requireAuth, requireRole } = require('./auth');
 const { asyncRoute, fail, ok } = require('./http');
 const { activityRoutes } = require('./activities');
 const { registrationRoutes } = require('./registrations');
+const { checkinRoutes } = require('./checkins');
 
 function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
   const app = express();
@@ -26,7 +27,7 @@ function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
   }));
 
   app.get('/api/admin/overview', requireAuth(pool), requireRole('admin', 'maintainer'), (req, res) => {
-    ok(res, { user: { id: req.user.id, username: req.user.username, role: req.user.role }, increment: 2 });
+    ok(res, { user: { id: req.user.id, username: req.user.username, role: req.user.role }, increment: 4 });
   });
   app.get('/api/admin/maintenance', requireAuth(pool), requireRole('maintainer'), (_req, res) => {
     ok(res, { access: 'maintainer' });
@@ -40,9 +41,14 @@ function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
   app.use('/api/admin', registrations.admin);
   app.use('/api/public', registrations.publicRoutes);
 
+  const checkins = checkinRoutes(pool, { publicBaseUrl });
+  app.use('/api/admin', checkins.admin);
+  app.use('/api/public', checkins.publicRoutes);
+
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', '接口不存在'));
   app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
   app.get('/activities/:activityId', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'activity.html')));
+  app.get('/activities/:activityId/checkin', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'checkin.html')));
   app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 
   app.use((error, _req, res, _next) => {

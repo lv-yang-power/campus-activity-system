@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>活动签到 · 校园活动</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="public-body">
+  <header class="public-header">
+    <a class="brand" href="/"><span class="brand-mark">A</span><span>校园活动</span></a>
+    <span class="public-header-note">现场签到</span>
+  </header>
+  <main class="checkin-main">
+    <p id="checkin-loading" class="public-message" role="status">正在读取签到信息…</p>
+    <section id="checkin-error" class="public-message" role="alert" hidden>
+      <h1>暂时无法签到</h1>
+      <p id="checkin-error-message"></p>
+      <button id="checkin-retry" class="secondary" type="button">重新加载</button>
+    </section>
+    <article id="checkin-card" class="checkin-card" hidden>
+      <p class="eyebrow">CHECK IN</p>
+      <h1 id="checkin-title"></h1>
+      <p id="checkin-status" class="registration-status" role="status"></p>
+      <dl class="checkin-details">
+        <dt>活动时间</dt><dd id="checkin-event-time"></dd>
+        <dt>签到时段</dt><dd id="checkin-window"></dd>
+        <dt>活动地点</dt><dd id="checkin-location"></dd>
+      </dl>
+      <form id="checkin-form" class="checkin-form">
+        <label for="checkin-phone">报名手机号</label>
+        <input id="checkin-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="请输入报名时填写的手机号" required>
+        <label for="checkin-credential">报名凭证</label>
+        <input id="checkin-credential" name="credential" autocomplete="one-time-code" maxlength="24" placeholder="例如 ABCD-EFGH-JKLM-NPQR" required>
+        <p class="hint">手机号与报名凭证必须属于同一条有效报名。请勿截图转发签到二维码。</p>
+        <p id="checkin-message" class="error" role="alert" hidden></p>
+        <button id="checkin-submit" class="primary" type="submit">确认签到</button>
+      </form>
+      <a id="checkin-back" class="secondary" href="/">返回活动页面</a>
+    </article>
+  </main>
+  <footer class="public-footer">校园活动签到 <span>CAMPUS ACTIVITY SYSTEM</span></footer>
+  <script src="/checkin.js" defer></script>
+</body>
+</html>

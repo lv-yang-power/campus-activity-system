@@ -1,6 +1,6 @@
+const { port, production, publicBaseUrl } = require('./config');
 const { createApp } = require('./app');
 const { pool } = require('./db');
-const { port, production, publicBaseUrl } = require('./config');
 
 async function start() {
   await pool.query('SELECT 1');

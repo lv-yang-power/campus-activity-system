@@ -169,7 +169,7 @@ test('真实 MySQL：第二增量接口与数据完整性验收', { skip: proces
     await t.test('关键操作审计与现有登录模块兼容', async () => {
       const [logs] = await pool.execute('SELECT action FROM audit_logs WHERE target_id = ? ORDER BY id', [activity.id]);
       for (const action of ['activity.create', 'activity.update', 'activity.publish', 'activity.withdraw', 'activity.cancel', 'activity.delete']) assert.ok(logs.some((log) => log.action === action));
-      assert.equal((await request('GET', '/api/admin/overview')).data.increment, 2);
+      assert.equal((await request('GET', '/api/admin/overview')).data.increment, 4);
     });
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
