@@ -143,3 +143,76 @@ dialog::backdrop { background: #17352d80; backdrop-filter: blur(3px); }
 @media(min-width:1500px) { .activity-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media(max-width:1000px) { .summary-strip { grid-template-columns: repeat(3,1fr); }.summary-strip .summary-note { display: none; }.summary-strip>div:nth-child(3) { border: 0; }.filters>div { flex-basis: 170px; }.public-columns { grid-template-columns: minmax(0,1fr) 290px; gap: 18px; }.registration-panel { padding: 22px; } }
 @media(max-width:700px) { .admin-header { padding: 18px 22px; flex-wrap: wrap; min-height: 80px; }.user-menu { width: 100%; justify-content: flex-end; font-size: 11px; gap: 10px; }.user-menu .role-tag { font-size: 10px; }.admin-content { padding: 30px 20px 50px; }.page-heading { align-items: flex-start; flex-direction: column; gap: 18px; }.page-heading h1 { font-size: 28px; }.page-heading .eyebrow { font-size: 10px; }.page-heading .primary { min-height: 45px; font-size: 13px; }.summary-strip { padding: 20px 15px; }.summary-strip>div { padding-left: 15px; }.summary-strip span { font-size: 10px; }.summary-strip strong { font-size: 26px; }.filters { padding: 16px; }.filters>div { flex-basis: calc(50% - 12px); }.activity-grid { grid-template-columns: 1fr; }.activity-card { padding: 22px; }.admin-footer { padding: 22px; font-size: 9px; }.admin-footer span { display: none; }.editor-form { grid-template-columns: 1fr; gap: 18px; }dialog { padding: 24px 20px; }.public-header { padding: 22px; }.public-header-note { display: none; }.public-main { padding: 0 16px 25px; }.public-hero { padding: 26px 24px 32px; border-radius: 13px; }.hero-top { margin-bottom: 30px; }.public-hero h1 { font-size: 30px; }.public-hero .eyebrow { font-size: 9px; }.public-columns { display: flex; flex-direction: column; gap: 0; padding-top: 18px; }.public-section { padding: 24px; margin-bottom: 16px; }.registration-panel { position: static; padding: 25px; }.public-footer { display: block; padding: 25px 22px; line-height: 2; }.public-footer span { display: block; }.public-details { gap: 15px; }.list-heading .muted { font-size: 10px; } }
+
+/* 作者样式里的 display 会盖掉浏览器对 [hidden] 的默认规则，这里统一兜底。 */
+[hidden] { display: none !important; }
+
+/* ---------- 成员三：公开报名模块 ---------- */
+.registration-module { display: grid; gap: 18px; }
+.reg-locked { margin: 0; padding: 12px 14px; border-radius: 10px; background: #f7f0db; border: 1px solid #e8d9a9; color: #7d6326; font-size: 12px; line-height: 1.7; }
+.reg-form { display: grid; gap: 14px; }
+.reg-field { display: grid; gap: 6px; }
+.reg-field label { margin: 0; font-size: 12px; color: #56704a; display: flex; align-items: baseline; gap: 6px; }
+.reg-field label small { font-weight: 400; color: #8a9a7c; }
+.reg-field input { margin: 0; min-height: 44px; padding: 0 12px; font-size: 14px; border-radius: 9px; border-color: #cfdcbf; background: #fff; }
+.reg-field input[aria-invalid="true"] { border-color: #c05a4a; box-shadow: 0 0 0 3px rgba(192,90,74,.1); }
+.reg-field-error { margin: 0; font-size: 11px; color: #ad3636; line-height: 1.6; }
+.reg-remaining { margin: 0; font-size: 11px; color: #5f7a4a; }
+.reg-form-error { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fdeeee; color: #ad3636; font-size: 12px; line-height: 1.7; display: grid; gap: 6px; }
+.reg-inline-link { justify-self: start; background: none; border: 0; padding: 0; color: #2f6b48; font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.reg-submit { margin-top: 4px; min-height: 46px; font-size: 13px; justify-content: center; }
+.reg-card { background: #fff; border: 1px solid #d8e3c9; border-radius: 12px; padding: 18px; display: grid; gap: 10px; }
+.reg-card-success { border-color: #b9d99a; background: #f6fbf0; }
+.reg-card-eyebrow { margin: 0; font-size: 10px; letter-spacing: .16em; font-weight: 700; color: #5d8a3f; }
+.reg-card h3 { margin: 0; font-size: 17px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.reg-card-meta { margin: 0; font-size: 11px; color: #6f7e77; }
+.reg-card-copy { margin: 0; font-size: 12px; color: #4f6550; line-height: 1.8; }
+.reg-credential-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.reg-credential { flex: 1 1 auto; min-width: 0; font-family: 'Consolas','SFMono-Regular',monospace; font-size: 15px; letter-spacing: .06em; background: #173f36; color: #c9f16d; border-radius: 9px; padding: 12px 14px; text-align: center; overflow-wrap: anywhere; user-select: all; }
+.reg-copy { width: 100%; min-height: 42px; padding: 0 14px; font-size: 12px; }
+.reg-chip { justify-self: start; font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid #d8e3c9; background: #eef5e4; color: #3f6b34; }
+.reg-chip-muted { background: #f4f2ee; border-color: #e2ddd4; color: #8a7f6d; }
+.reg-result-details { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 8px 12px; margin: 0; font-size: 12px; }
+.reg-result-details dt { color: #7d8b76; }
+.reg-result-details dd { margin: 0; color: #33452f; overflow-wrap: anywhere; }
+.reg-cancel { justify-self: start; min-height: 40px; padding: 0 14px; font-size: 12px; border-color: #e8d3cb; color: #9b5a4a; }
+.reg-switch { justify-self: start; font-size: 12px; }
+.reg-query { border-top: 1px solid #cfdcc0; padding-top: 16px; display: grid; gap: 10px; }
+.reg-query h3 { margin: 0; font-size: 13px; }
+.reg-query-form { display: flex; gap: 8px; }
+.reg-query-form input { margin: 0; min-height: 42px; padding: 0 12px; font-size: 13px; border-radius: 9px; border-color: #cfdcbf; font-family: 'Consolas','SFMono-Regular',monospace; letter-spacing: .04em; }
+.reg-query-form .secondary { min-height: 42px; padding: 0 14px; font-size: 12px; flex-shrink: 0; }
+.reg-query .hint { margin: 0; font-size: 11px; }
+
+/* ---------- 成员三：管理端报名名单 ---------- */
+.roster-dialog { max-width: 980px; }
+.roster-dialog > .muted { margin: 0 0 16px; font-size: 12px; }
+.roster-summary { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; background: #eef3e7; border: 1px solid #dde7d1; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.roster-summary div { display: grid; gap: 4px; }
+.roster-summary span { font-size: 11px; color: #6b7a63; }
+.roster-summary strong { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.roster-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 14px; border: 1px solid #e0e5da; border-radius: 10px; margin-bottom: 14px; }
+.roster-filter > div { display: grid; gap: 6px; }
+.roster-filter label { margin: 0; font-size: 11px; color: #73816f; }
+.roster-filter input,.roster-filter select { margin: 0; min-height: 38px; height: 38px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+.roster-filter select { min-width: 108px; }
+.roster-filter > div:nth-child(2) { flex: 1 1 220px; }
+.roster-filter .secondary { min-height: 38px; }
+.roster-dialog .error { margin: 0 0 12px; }
+.roster-table-wrap { max-height: 46vh; overflow: auto; border: 1px solid #e4e9de; border-radius: 10px; }
+.roster-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.roster-table th { position: sticky; top: 0; background: #f4f7ef; text-align: left; font-weight: 700; color: #5d6f57; padding: 10px 12px; border-bottom: 1px solid #e0e7d7; white-space: nowrap; }
+.roster-table td { padding: 10px 12px; border-bottom: 1px solid #f0f3ea; vertical-align: top; }
+.roster-table tr:last-child td { border-bottom: 0; }
+.roster-table .mono { font-family: 'Consolas','SFMono-Regular',monospace; white-space: nowrap; }
+.roster-table tr.is-cancelled td { color: #9aa396; }
+.roster-scroll-hint { display: none; margin: 10px 0 0; font-size: 11px; color: #8d9986; }
+
+@media(max-width:700px) {
+  .roster-summary { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 14px; }
+  .roster-summary strong { font-size: 19px; }
+  .roster-filter > div,.roster-filter > div:nth-child(2) { flex: 1 1 100%; }
+  .roster-table-wrap { max-height: 52vh; }
+  .roster-table { min-width: 640px; }
+  .roster-scroll-hint { display: block; }
+}

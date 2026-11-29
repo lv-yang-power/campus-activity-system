@@ -53,6 +53,31 @@
     <label for="promotion-url">宣传页链接</label><input id="promotion-url" readonly><label for="registration-url">报名入口</label><input id="registration-url" readonly><p id="local-link-warning" class="hint" hidden>当前链接仅本机可访问。请使用手机可访问的站点地址生成二维码。</p><p id="promotion-message" class="success" role="status" hidden></p>
     <div class="share-actions"><button id="copy-link" class="secondary" type="button">复制链接</button><a id="download-qr" class="secondary" download="activity-qr.png">保存二维码</a><a id="open-publicity" class="primary" target="_blank" rel="noopener">打开宣传页 ↗</a></div>
   </dialog>
+  <dialog id="roster-dialog" class="roster-dialog" aria-labelledby="roster-title">
+    <div class="dialog-heading"><div><p class="eyebrow">REGISTRATION ROSTER</p><h2 id="roster-title">报名名单</h2></div><button id="close-roster" class="icon-button" aria-label="关闭报名名单" type="button">×</button></div>
+    <p id="roster-subtitle" class="muted"></p>
+    <div class="roster-summary">
+      <div><span>有效报名</span><strong id="roster-active">—</strong></div>
+      <div><span>已签到</span><strong id="roster-checked">—</strong></div>
+      <div><span>未签到</span><strong id="roster-pending">—</strong></div>
+      <div><span>已取消</span><strong id="roster-cancelled">—</strong></div>
+      <div><span>剩余名额</span><strong id="roster-remaining">—</strong></div>
+    </div>
+    <form id="roster-filter" class="roster-filter">
+      <div><label for="roster-status">报名状态</label><select id="roster-status" name="status"><option value="all">全部</option><option value="active">有效</option><option value="cancelled">已取消</option></select></div>
+      <div><label for="roster-keyword">搜索</label><input id="roster-keyword" name="keyword" maxlength="50" placeholder="姓名 / 手机号 / 学号 / 学院"></div>
+      <button class="secondary" type="submit">筛选</button>
+    </form>
+    <p id="roster-error" class="error" role="alert" hidden></p>
+    <div class="roster-table-wrap">
+      <table class="roster-table">
+        <thead><tr><th>编号</th><th>姓名</th><th>手机号</th><th>学号</th><th>学院</th><th>报名时间</th><th>状态</th><th>签到</th></tr></thead>
+        <tbody id="roster-body"></tbody>
+      </table>
+    </div>
+    <p id="roster-empty" class="muted" hidden>暂无报名记录。</p>
+    <p class="roster-scroll-hint">左右滑动表格可查看完整名单</p>
+  </dialog>
   <script src="/app.js" defer></script>
 </body>
 </html>

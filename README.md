@@ -1,8 +1,8 @@
 # 高校学生活动全流程管理系统
 
-五人按功能串行交付的 Web 项目。当前仓库已完成**第二增量：活动管理、发布与宣传页**，保留第一增量的登录、权限和 MySQL 基础。管理员可以创建、编辑、删除未开始活动，发布、撤回、重新发布和取消活动，生成公开宣传页及报名二维码。管理列表支持类型、状态、阶段和时间范围筛选，并显示真实的发布时间和有效报名人数。
+五人按功能串行交付的 Web 项目。当前仓库已完成**第三增量：公开报名与报名名单**，保留第一增量的登录、权限和 MySQL 基础、第二增量的活动管理、发布与宣传页。同学扫码进入宣传页即可免登录报名，服务端在事务中校验活动状态、报名截止、剩余名额和重复报名，成功后返回一次性报名凭证；凭凭证可查询或取消自己的报名，取消后名额立即释放。管理员在活动卡片上打开报名名单，可查看有效报名、已签到、未签到、已取消与剩余名额，并按状态或关键词筛选。
 
-第三增量的报名表、报名提交及凭证，第四增量的签到，第五增量的附件上传下载与统计导出仍由对应成员接入。宣传页已经预留报名挂载点及附件展示契约；当前不会模拟报名成功或提供无效的附件下载链接。
+第四增量的签到，第五增量的附件上传下载与统计导出仍由对应成员接入。宣传页已经预留签到与附件展示契约；当前不会模拟签到成功或提供无效的附件下载链接。
 
 ## 环境
 
@@ -62,7 +62,7 @@ npm start
 `001_initial_schema.sql` 已创建账号、会话、活动类型、活动、报名、签到、附件和操作日志表。后续成员在此基础上增加迁移和业务接口。活动的持久状态为 `draft`、`published`、`withdrawn`、`cancelled`；“报名截止”“进行中”“已结束”应由当前时间与活动时间计算，避免定时任务延迟使状态错误。
 
 - 成员二（已完成）：活动创建、编辑、发布、撤回、宣传页和报名二维码。活动时间满足 `registration_deadline < starts_at < ends_at`，每个活动管理接口核验归属；新增 `002_activity_management.sql`，使用 `deleted_at` 软删除并保留已有报名。
-- 成员三：公开报名必须在事务中检查活动状态、截止时间、名额和重复报名。`registrations` 表的有效手机号与学号唯一索引允许已取消的报名释放占用；报名凭证只保存哈希。
+- 成员三（已完成）：公开报名在事务中检查活动状态、截止时间、名额和重复报名；凭证只保存 SHA-256 摘要，取消报名释放名额并让原凭证失去签到资格；新增 `003_registration.sql`，只补报名名单与手机号反查索引。
 - 成员四：签到前检查有效报名、签到时段、手机号与凭证，并保证 `checkins` 唯一约束；签到表使用联合外键防止活动与报名不匹配。
 - 成员五：统计按有效报名计算。导出名单时再次验证管理员权限与活动归属。
 
@@ -134,15 +134,80 @@ npm run test:mysql
 
 从未发布的活动和已删除活动不公开。曾发布但撤回/取消的活动保留公开说明，入口关闭，让原链接持有人知道状态变化。发布和重新发布要求截止时间仍在未来，重新发布会更新 `published_at`。所有写入和对应 `audit_logs` 在同一事务内完成。
 
+## 第三增量升级与验收
+
+已有前两增量的成员在更新代码后运行：
+
+```powershell
+npm ci
+npm run db:migrate
+npm start
+```
+
+`003_registration.sql` 只给 `registrations` 补两个索引（`activity_id + registered_at`、`phone`），不重建表、不改列，已有报名数据原样保留。不依赖新增环境变量。
+
+1. 发布会后的活动，用手机扫码打开宣传页，**不登录**直接填姓名、手机号、学号（选填）、学院提交，看到“报名成功”和一次性的报名凭证；页面顶部名额同步减一。
+2. 同一手机号再提交一次，被拦截并给出“去查询我的报名”的引导；同一活动内填入已被使用的学号同样被拦截，学号留空则可以多人同时报名。
+3. 把活动名额改到只剩 1 个，用两台设备同时提交，只有一人成功，另一人得到“报名名额已满”；名单里的有效报名数与名额一致。
+4. 报名截止时间过后、活动被撤回或取消后，宣传页的提交按钮消失并提示原因，但查询/取消入口仍可用；已删除的活动整页 404。
+5. 输入凭证查询，看到脱敏手机号、学号、学院、报名时间与报名编号；凭凭证取消报名，名额立刻回到可报数，再查状态变为“已取消”，重复取消返回 409。
+6. 取消后同一手机号可以重新报名并获得**新的**凭证；旧凭证仍能查到那条已取消的记录，但其状态不是 `active`，因此不能用于签到。
+7. 管理端每张活动卡片上的“报名名单 · 已报/名额”打开名单弹窗，顶部显示有效报名、已签到、未签到、已取消、剩余名额；按状态筛选、按姓名/手机号/学号/学院搜索均可命中。
+8. 用无授权的管理员账号请求 `/api/admin/activities/:id/registrations` 返回 404；未登录返回 401；维护人员可查看全部活动。
+
+### 第三增量接口
+
+继续沿用 `{ code, message, data }`。公开接口无需登录，只按来源地址做宽松限流（每人 10 分钟 120 次报名、300 次查询），不依赖 Cookie。
+
+| 方法 | 路径 | 作用 |
+| --- | --- | --- |
+| `POST` | `/api/public/activities/:activityId/registrations` | 提交报名，成功返回 201、`registration`、一次性 `credential` 和 `remaining` |
+| `POST` | `/api/public/activities/:activityId/registrations/query` | 用 `{ credential }` 查询自己的报名，返回脱敏信息、`can_cancel` 和活动剩余名额 |
+| `POST` | `/api/public/activities/:activityId/registrations/cancel` | 用 `{ credential }` 取消自己的报名，返回 `cancelled_at` 和 `remaining` |
+| `GET` | `/api/admin/activities/:activityId/registrations` | 报名名单；参数 `status=all\|active\|cancelled`、`keyword` |
+
+报名请求字段为 `participant_name`、`phone`、`student_no`（可空）、`college`。姓名与学院会去掉控制字符、压缩连续空白；手机号接受中间带空格或连字符的 11 位大陆号码；学号去掉空白并转大写，4 到 30 位字母数字。
+
+错误码：`INVALID_INPUT`、`INVALID_PHONE`、`INVALID_STUDENT_NO`（400）；`REGISTRATION_CLOSED`（未发布/已撤回/已取消/已截止）、`REGISTRATION_FULL`、`DUPLICATE_REGISTRATION`、`REGISTRATION_NOT_ACTIVE`、`ACTIVITY_CANCELLED`、`ACTIVITY_ENDED`（409）；`REGISTRATION_NOT_FOUND`、`ACTIVITY_NOT_FOUND`（404）；`TOO_MANY_REQUESTS`（429）。
+
+名单返回：
+
+```json
+{
+  "activity": { "id": 1, "title": "…", "capacity": 30, "status": "published" },
+  "items": [{ "id": 5, "participant_name": "…", "phone": "13800000001", "student_no": null,
+              "college": "…", "status": "active", "registered_at": "…", "cancelled_at": null, "checked_in_at": null }],
+  "total": 1,
+  "summary": { "active": 1, "cancelled": 0, "checked_in": 0, "checked_out": 1, "capacity": 30, "remaining": 29 }
+}
+```
+
+`checked_in` / `checked_out` 直接统计 `checkins`，成员四接入后无需改动名单接口。
+
 ## 成员三、五联调约定
 
-### 报名接入（成员三）
+### 报名接入（成员三，已实现）
 
 - 公开宣传页路径固定为 `/activities/:id`，报名链接固定为 `/activities/:id#registration`，二维码编码宣传页地址。后续接入表单不需要重新分发二维码。
-- `public/activity.html` 的 `#registration-form` 为表单挂载点。在 `activity.js` 前引入自己的脚本，提供 `window.CampusRegistration.mount({ element, activity, refresh })`。挂载点只在服务器返回 `registration.open=true` 时显示；提交成功后调用 `refresh()` 更新名额。
-- 页面状态变化会触发 `campus:registration-status` 自定义事件，`event.detail` 包含 `activity_id/open/reason/remaining/phase`；报名模块应同步禁用正在显示的表单。页面不使用本地缓存判断最终报名资格。
-- 服务端报名事务必须先执行 `SELECT ... FROM activities WHERE id = ? AND deleted_at IS NULL FOR UPDATE`，再检查 `status='published'`、北京时间截止、容量、有效报名重复和名额。活动编辑、撤回、取消、删除也锁定同一活动行，从而串行化状态与人数变动。
-- `src/activities.js` 导出 `registrationGate(activity, now)` 和 `findPublicActivity(db, id)` 供复用；`registration_count` 必须是事务中查询到的有效报名数。页面状态接口只能辅助展示，不能替代报名事务校验。
+- `public/activity.html` 的 `#registration-form` 为表单挂载点，`public/registration.js` 提供 `window.CampusRegistration.mount({ element, activity, refresh })`。挂载点在页面加载后**常驻**（不再随报名关闭而隐藏），由模块根据状态事件决定显示报名表还是“报名已截止/名额已满”提示，并始终保留查询与取消入口。
+- 页面状态变化会触发 `campus:registration-status` 自定义事件，`event.detail` 包含 `activity_id/open/reason/remaining/phase`；报名模块同步禁用正在显示的表单。页面不使用本地缓存判断最终报名资格，`localStorage` 只用于回填本机上次的凭证。
+- 服务端报名事务先执行 `SELECT ... FROM activities WHERE id = ? AND deleted_at IS NULL FOR UPDATE`，再用 `registrationGate()` 判断状态、截止与名额，最后查重复并插入。活动编辑、撤回、取消、删除、报名、取消报名都锁定同一活动行，因此“两人抢最后一个名额”只可能有一人成功。
+- 重复报名由 `(activity_id, active_phone)` 与 `(activity_id, active_student_no)` 两个唯一索引兜底，生成列在 `status='cancelled'` 时置空，所以取消即释放唯一键，同一手机号可以重新报名。
+- 报名凭证 16 位、分四组，只存 `SHA-256` 摘要；数据库里没有任何可还原的明文。`src/registrations.js` 导出 `credentialKey(value)`、`credentialHash(compact)` 供成员四复用。
+
+### 签到接入（成员四）
+
+用凭证换取报名记录时，直接用 `src/registrations.js` 导出的函数，才能满足“取消后凭证不能再签到”：
+
+```js
+const { findActiveRegistrationByCredential } = require('./registrations');
+const registration = await findActiveRegistrationByCredential(db, activityId, input);
+if (!registration) return '凭证无效或该报名已取消';   // 已取消的记录不会被返回
+```
+
+该函数内部完成凭证规范化（大写、去掉空格与连字符）、SHA-256 摘要和 `status='active'` 过滤。若需要区分“凭证不存在”和“报名已取消”给出不同提示，可自行先按 `credential_hash` 查一次，再判断 `status`，但**绝不能对 `status !== 'active'` 的记录写入签到**。
+
+`checkins` 已有 `UNIQUE KEY uk_checkins_registration` 与 `(registration_id, activity_id)` 联合外键，重复提交只能留下一条记录；活动与报名不匹配会被外键直接拒绝。
 
 ### 附件展示（成员五）
 
