@@ -3,6 +3,7 @@ const express = require('express');
 const { authRoutes, requireAuth, requireRole } = require('./auth');
 const { asyncRoute, fail, ok } = require('./http');
 const { activityRoutes } = require('./activities');
+const { registrationRoutes } = require('./registrations');
 
 function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
   const app = express();
@@ -34,6 +35,10 @@ function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
   const activities = activityRoutes(pool, { publicBaseUrl });
   app.use('/api/admin', activities.admin);
   app.use('/api/public', activities.publicRoutes);
+
+  const registrations = registrationRoutes(pool);
+  app.use('/api/admin', registrations.admin);
+  app.use('/api/public', registrations.publicRoutes);
 
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', '接口不存在'));
   app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));

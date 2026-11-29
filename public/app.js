@@ -3,9 +3,12 @@ const loginForm = $('login-form');
 const editor = $('activity-dialog');
 const activityForm = $('activity-form');
 const promotion = $('promotion-dialog');
+const rosterDialog = $('roster-dialog');
 let activities = [];
 let editingId = null;
 let listRequest = 0;
+let rosterActivity = null;
+let rosterRequest = 0;
 const labels = { draft: '草稿', published: '已发布', withdrawn: '已撤回', cancelled: '已取消', registration_open: '报名开放中', registration_closed: '报名已截止', ongoing: '进行中', ended: '已结束' };
 
 async function api(path, options = {}) {
@@ -19,7 +22,7 @@ async function api(path, options = {}) {
 }
 function errorAt(id, error) { $(id).textContent = error.message; $(id).hidden = false; }
 function showLogin() {
-  listRequest++; editor.close(); promotion.close();
+  listRequest++; rosterRequest++; editor.close(); promotion.close(); rosterDialog.close();
   $('loading').hidden = true; $('dashboard-view').hidden = true; $('auth-layout').hidden = false; $('login-view').hidden = false;
 }
 async function showDashboard(user) {
@@ -68,6 +71,7 @@ async function loadActivities() {
       if (notStarted && activity.status !== 'cancelled') action('edit', '编辑');
       if (notStarted && ['draft', 'withdrawn'].includes(activity.status)) action('publish', activity.status === 'withdrawn' ? '重新发布' : '发布');
       if (activity.published_at) action('promotion', '宣传 / 二维码');
+      action('roster', `报名名单 ${activity.registration_count}/${activity.capacity}`);
       if (notStarted && activity.status === 'published') action('withdraw', '撤回');
       if (activity.status !== 'cancelled' && Date.now() < Date.parse(activity.ends_at.replace(' ', 'T') + '+08:00')) action('cancel', '取消活动', true);
       if (notStarted) action('delete', '删除', true);
@@ -115,6 +119,7 @@ $('activity-list').addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-action]'); if (!button) return;
   const activity = activities.find((a) => String(a.id) === button.dataset.id); if (!activity) return;
   const action = button.dataset.action; if (action === 'edit') return openEditor(activity);
+  if (action === 'roster') return openRoster(activity);
   const confirmation = { publish: '确认发布活动？发布后同学可通过宣传页查看活动。', withdraw: '确认撤回活动？报名入口将立即关闭，可编辑后重新发布。', cancel: '确认取消活动？此操作不能恢复，已有报名记录会保留。', delete: '确认删除该活动？活动将从列表和公开宣传页移除，已有报名记录会保留。' };
   if (confirmation[action] && !confirm(confirmation[action])) return;
   button.disabled = true; $('dashboard-error').hidden = true;
@@ -136,4 +141,55 @@ $('copy-link').addEventListener('click', async () => {
   catch { $('promotion-url').focus(); $('promotion-url').select(); $('promotion-message').textContent = '已选中链接，请长按复制或按 Ctrl+C。'; }
   $('promotion-message').hidden = false;
 });
+function openRoster(activity) {
+  rosterActivity = activity;
+  rosterRequest++;
+  $('roster-title').textContent = `报名名单 · ${activity.title}`;
+  $('roster-subtitle').textContent = `${activity.type_name} · 名额 ${activity.capacity} 人 · 报名截止 ${dateLabel(activity.registration_deadline)}`;
+  $('roster-filter').reset();
+  $('roster-error').hidden = true;
+  $('roster-body').replaceChildren();
+  $('roster-empty').hidden = true;
+  rosterDialog.showModal();
+  loadRoster();
+}
+async function loadRoster() {
+  if (!rosterActivity) return;
+  const request = ++rosterRequest;
+  const query = new URLSearchParams();
+  if ($('roster-status').value && $('roster-status').value !== 'all') query.set('status', $('roster-status').value);
+  const keyword = $('roster-keyword').value.trim();
+  if (keyword) query.set('keyword', keyword);
+  $('roster-error').hidden = true;
+  try {
+    const data = await api(`/api/admin/activities/${rosterActivity.id}/registrations?${query}`);
+    if (request !== rosterRequest) return;
+    $('roster-active').textContent = data.summary.active;
+    $('roster-checked').textContent = data.summary.checked_in;
+    $('roster-pending').textContent = data.summary.checked_out;
+    $('roster-cancelled').textContent = data.summary.cancelled;
+    $('roster-remaining').textContent = `${data.summary.remaining} / ${data.summary.capacity}`;
+    const body = $('roster-body'); body.replaceChildren();
+    for (const item of data.items) {
+      const row = document.createElement('tr');
+      if (item.status !== 'active') row.className = 'is-cancelled';
+      row.append(
+        element('td', 'mono', `#${item.id}`), element('td', '', item.participant_name),
+        element('td', 'mono', item.phone), element('td', 'mono', item.student_no || '—'),
+        element('td', '', item.college), element('td', 'mono', dateLabel(item.registered_at)),
+        element('td', '', item.status === 'active' ? '有效' : '已取消'),
+        element('td', '', item.status !== 'active' ? '—' : item.checked_in_at ? '已签到' : '未签到'),
+      );
+      body.append(row);
+    }
+    $('roster-empty').hidden = data.items.length > 0;
+  } catch (error) {
+    if (request !== rosterRequest) return;
+    errorAt('roster-error', error);
+    $('roster-empty').hidden = true;
+  }
+}
+$('close-roster').addEventListener('click', () => rosterDialog.close());
+$('roster-filter').addEventListener('submit', (event) => { event.preventDefault(); loadRoster(); });
+$('roster-status').addEventListener('change', loadRoster);
 api('/api/auth/me').then(showDashboard).catch(showLogin);

@@ -15,12 +15,15 @@ function dateLabel(value) { return value.slice(0, 16).replace('T', ' '); }
 function updateRegistration(data) {
   $('public-phase').textContent = labels[data.phase] || '报名已关闭'; $('public-phase').className = `badge badge-${data.phase}`;
   $('registration-status').textContent = data.open ? '报名开放中，期待你的加入。' : data.reason || '报名已关闭';
-  $('registration-entry').hidden = !data.open; $('registration-form').hidden = !data.open;
   $('public-capacity').textContent = `已报名 ${activity.registration_count} 人 / 共 ${activity.capacity} 个名额 · 剩余 ${data.remaining} 个`;
   $('capacity-progress').style.width = `${Math.min(100, 100 * activity.registration_count / activity.capacity)}%`;
-  if (data.open && !moduleMounted && window.CampusRegistration?.mount) {
+  // 报名区常驻挂载：报名关闭后同学仍要能凭凭证查询或取消自己的报名；
+  // 表单本身是否可用由模块根据 status 事件自行控制。
+  if (!moduleMounted && window.CampusRegistration?.mount) {
     moduleMounted = true; window.CampusRegistration.mount({ element: $('registration-form'), activity, refresh: loadActivity });
   }
+  // 报名表就在面板里，挂载后不再需要“查看报名入口”这个跳转按钮。
+  $('registration-entry').hidden = !data.open || moduleMounted;
   window.dispatchEvent(new CustomEvent('campus:registration-status', { detail: { activity_id: activity.id, ...data } }));
 }
 async function loadActivity() {
