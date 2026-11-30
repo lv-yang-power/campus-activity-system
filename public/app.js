@@ -5,6 +5,18 @@ const activityForm = $('activity-form');
 const promotion = $('promotion-dialog');
 const rosterDialog = $('roster-dialog');
 const checkinDialog = $('checkin-dialog');
+const attachmentsDialog = $('attachments-dialog');
+let authGeneration = 0;
+let rosterGeneration = 0;
+let rosterLoadedFilters = null;
+let rosterLoading = false;
+let rosterExporting = false;
+let attachmentActivity = null;
+let attachmentGeneration = 0;
+let attachmentRequest = 0;
+let attachmentLoading = false;
+let attachmentUploading = false;
+let attachmentItems = [];
 let activities = [];
 let editingId = null;
 let listRequest = 0;
@@ -16,18 +28,53 @@ let checkinRefreshTimer = null;
 let checkinCountdownTimer = null;
 const labels = { draft: '草稿', published: '已发布', withdrawn: '已撤回', cancelled: '已取消', registration_open: '报名开放中', registration_closed: '报名已截止', ongoing: '进行中', ended: '已结束' };
 
+async function responseError(response, generation) {
+  if (response.status === 401 && generation === authGeneration) showLogin();
+  let body;
+  try { body = await response.json(); } catch { /* A proxy may return a non-JSON error. */ }
+  return new Error(body?.message || `请求失败（HTTP ${response.status}）`);
+}
 async function api(path, options = {}) {
+  const generation = authGeneration;
+  // FormData must retain the browser-generated multipart boundary.
   const response = await fetch(path, { credentials: 'same-origin', ...options });
-  const body = await response.json();
   if (!response.ok) {
-    if (response.status === 401 && !path.endsWith('/login')) showLogin();
-    throw new Error(body.message || '请求失败');
+    if (path.endsWith('/login')) {
+      let body;
+      try { body = await response.json(); } catch { /* Use the fallback message. */ }
+      throw new Error(body?.message || '登录失败');
+    }
+    throw await responseError(response, generation);
   }
+  const body = await response.json();
   return body.data;
+}
+async function downloadFile(path, fallbackName, isCurrent) {
+  const generation = authGeneration;
+  const response = await fetch(path, { credentials: 'same-origin' });
+  if (!response.ok) throw await responseError(response, generation);
+  const blob = await response.blob();
+  if (generation !== authGeneration || !isCurrent()) return;
+  const disposition = response.headers.get('Content-Disposition') || '';
+  let filename = fallbackName;
+  const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const plain = disposition.match(/filename="([^"]+)"/i);
+  try { filename = encoded ? decodeURIComponent(encoded[1]) : plain ? plain[1] : fallbackName; } catch { /* Keep the safe fallback. */ }
+  filename = filename.replace(/[\\/\x00-\x1f\x7f]/g, '_');
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename;
+  document.body.append(link);
+  try { link.click(); } finally {
+    link.remove();
+    // Defer revocation so the browser can begin consuming the download.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 }
 function errorAt(id, error) { $(id).textContent = error.message; $(id).hidden = false; }
 function showLogin() {
-  listRequest++; rosterRequest++; editor.close(); promotion.close(); rosterDialog.close();
+  authGeneration++;
+  listRequest++; editor.close(); promotion.close(); closeRoster(); closeAttachments();
   closeCheckin();
   $('loading').hidden = true; $('dashboard-view').hidden = true; $('auth-layout').hidden = false; $('login-view').hidden = false;
 }
@@ -79,6 +126,7 @@ async function loadActivities() {
       if (activity.published_at) action('promotion', '宣传 / 二维码');
       if (activity.published_at) action('checkin', '签到二维码');
       action('roster', `报名名单 ${activity.registration_count}/${activity.capacity}`);
+      action('attachments', '附件管理');
       if (notStarted && activity.status === 'published') action('withdraw', '撤回');
       if (activity.status !== 'cancelled' && Date.now() < Date.parse(activity.ends_at.replace(' ', 'T') + '+08:00')) action('cancel', '取消活动', true);
       if (notStarted) action('delete', '删除', true);
@@ -128,6 +176,7 @@ $('activity-list').addEventListener('click', async (event) => {
   const action = button.dataset.action; if (action === 'edit') return openEditor(activity);
   if (action === 'roster') return openRoster(activity);
   if (action === 'checkin') return openCheckin(activity);
+  if (action === 'attachments') return openAttachments(activity);
   const confirmation = { publish: '确认发布活动？发布后同学可通过宣传页查看活动。', withdraw: '确认撤回活动？报名入口将立即关闭，可编辑后重新发布。', cancel: '确认取消活动？此操作不能恢复，已有报名记录会保留。', delete: '确认删除该活动？活动将从列表和公开宣传页移除，已有报名记录会保留。' };
   if (confirmation[action] && !confirm(confirmation[action])) return;
   button.disabled = true; $('dashboard-error').hidden = true;
@@ -262,25 +311,53 @@ $('copy-checkin-link').addEventListener('click', async () => {
   $('checkin-message').hidden = false;
 });
 
-function openRoster(activity) {
-  rosterActivity = activity;
+function updateRosterExports() {
+  const disabled = !rosterActivity || !rosterLoadedFilters || rosterLoading || rosterExporting;
+  $('export-active').disabled = disabled;
+  $('export-filtered').disabled = disabled;
+}
+function invalidateRoster() {
+  rosterGeneration++;
   rosterRequest++;
+  rosterActivity = null;
+  rosterLoadedFilters = null;
+  rosterLoading = false;
+  rosterExporting = false;
+  updateRosterExports();
+}
+function closeRoster() {
+  invalidateRoster();
+  if (rosterDialog.open) rosterDialog.close();
+}
+function openRoster(activity) {
+  invalidateRoster();
+  rosterActivity = activity;
   $('roster-title').textContent = `报名名单 · ${activity.title}`;
   $('roster-subtitle').textContent = `${activity.type_name} · 名额 ${activity.capacity} 人 · 报名截止 ${dateLabel(activity.registration_deadline)}`;
   $('roster-filter').reset();
   $('roster-error').hidden = true;
+  $('roster-export-error').hidden = true;
+  $('roster-export-scope').textContent = '加载名单后可导出。';
+  $('export-active').textContent = '导出全部有效报名';
+  $('export-filtered').textContent = '导出当前筛选名单';
+  for (const id of ['active', 'checked', 'pending', 'cancelled', 'remaining', 'rate']) $('roster-' + id).textContent = '—';
   $('roster-body').replaceChildren();
   $('roster-empty').hidden = true;
-  rosterDialog.showModal();
+  if (!rosterDialog.open) rosterDialog.showModal();
   loadRoster();
 }
 async function loadRoster() {
   if (!rosterActivity) return;
   const request = ++rosterRequest;
   const query = new URLSearchParams();
-  if ($('roster-status').value && $('roster-status').value !== 'all') query.set('status', $('roster-status').value);
+  const status = $('roster-status').value || 'all';
+  if (status !== 'all') query.set('status', status);
   const keyword = $('roster-keyword').value.trim();
   if (keyword) query.set('keyword', keyword);
+  rosterLoading = true;
+  updateRosterExports();
+  $('roster-loading').hidden = false;
+  $('roster-body').setAttribute('aria-busy', 'true');
   $('roster-error').hidden = true;
   try {
     const data = await api(`/api/admin/activities/${rosterActivity.id}/registrations?${query}`);
@@ -290,6 +367,7 @@ async function loadRoster() {
     $('roster-pending').textContent = data.summary.checked_out;
     $('roster-cancelled').textContent = data.summary.cancelled;
     $('roster-remaining').textContent = `${data.summary.remaining} / ${data.summary.capacity}`;
+    $('roster-rate').textContent = data.summary.active > 0 ? `${Number((data.summary.checked_in / data.summary.active * 100).toFixed(1))}%` : '0%';
     const body = $('roster-body'); body.replaceChildren();
     for (const item of data.items) {
       const row = document.createElement('tr');
@@ -304,13 +382,184 @@ async function loadRoster() {
       body.append(row);
     }
     $('roster-empty').hidden = data.items.length > 0;
+    rosterLoadedFilters = { status, keyword };
+    $('roster-export-scope').textContent = `当前筛选导出依据最近成功加载的名单：${{ all: '全部状态', active: '有效报名', cancelled: '已取消报名' }[status]}${keyword ? `；关键词「${keyword}」` : '；无关键词'}。全部有效报名导出不受筛选影响。`;
   } catch (error) {
     if (request !== rosterRequest) return;
     errorAt('roster-error', error);
     $('roster-empty').hidden = true;
+  } finally {
+    if (request === rosterRequest) {
+      rosterLoading = false;
+      $('roster-loading').hidden = true;
+      $('roster-body').removeAttribute('aria-busy');
+      updateRosterExports();
+    }
   }
 }
-$('close-roster').addEventListener('click', () => rosterDialog.close());
+async function exportRoster(activeOnly) {
+  if (!rosterActivity || !rosterLoadedFilters || rosterLoading || rosterExporting) return;
+  const generation = rosterGeneration;
+  const activityId = rosterActivity.id;
+  const current = () => generation === rosterGeneration && rosterDialog.open && rosterActivity?.id === activityId;
+  const query = new URLSearchParams(activeOnly ? { status: 'active' } : { ...rosterLoadedFilters });
+  if (!query.get('keyword')) query.delete('keyword');
+  const button = $(activeOnly ? 'export-active' : 'export-filtered');
+  const label = button.textContent;
+  rosterExporting = true;
+  updateRosterExports();
+  button.textContent = '正在导出…';
+  $('roster-export-error').hidden = true;
+  try {
+    await downloadFile(`/api/admin/activities/${activityId}/registrations/export?${query}`, `activity-${activityId}-registrations.csv`, current);
+  } catch (error) {
+    if (current()) errorAt('roster-export-error', error);
+  } finally {
+    if (current()) {
+      rosterExporting = false;
+      button.textContent = label;
+      updateRosterExports();
+    }
+  }
+}
+$('export-active').addEventListener('click', () => exportRoster(true));
+$('export-filtered').addEventListener('click', () => exportRoster(false));
+$('close-roster').addEventListener('click', closeRoster);
+rosterDialog.addEventListener('cancel', (event) => { event.preventDefault(); closeRoster(); });
+rosterDialog.addEventListener('close', () => { if (!rosterDialog.open) invalidateRoster(); });
 $('roster-filter').addEventListener('submit', (event) => { event.preventDefault(); loadRoster(); });
 $('roster-status').addEventListener('change', loadRoster);
+function updateAttachmentControls() {
+  $('upload-attachment').disabled = !attachmentActivity || attachmentUploading;
+  $('attachment-file').disabled = attachmentUploading;
+  $('upload-attachment').textContent = attachmentUploading ? '正在上传…' : '上传附件';
+  $('refresh-attachments').disabled = !attachmentActivity || attachmentLoading || attachmentUploading;
+  $('attachments-loading').hidden = !attachmentLoading;
+  $('admin-attachment-list').setAttribute('aria-busy', String(attachmentLoading));
+}
+function invalidateAttachments() {
+  attachmentGeneration++;
+  attachmentRequest++;
+  attachmentActivity = null;
+  attachmentItems = [];
+  attachmentLoading = false;
+  attachmentUploading = false;
+  updateAttachmentControls();
+}
+function closeAttachments() {
+  invalidateAttachments();
+  if (attachmentsDialog.open) attachmentsDialog.close();
+}
+function openAttachments(activity) {
+  invalidateAttachments();
+  attachmentActivity = activity;
+  $('attachments-title').textContent = `附件管理 · ${activity.title}`;
+  $('attachment-form').reset();
+  $('attachments-error').hidden = true;
+  $('attachments-message').hidden = true;
+  $('attachments-empty').hidden = true;
+  $('admin-attachment-list').replaceChildren();
+  updateAttachmentControls();
+  if (!attachmentsDialog.open) attachmentsDialog.showModal();
+  loadAttachments();
+}
+function renderAttachments() {
+  const list = $('admin-attachment-list');
+  list.replaceChildren();
+  for (const item of attachmentItems) {
+    const row = element('li', 'admin-attachment-row');
+    const info = element('div', 'attachment-info');
+    const size = item.size_bytes >= 1024 * 1024 ? `${(item.size_bytes / (1024 * 1024)).toFixed(2)} MiB` : `${Math.ceil(item.size_bytes / 1024)} KiB`;
+    info.append(element('span', 'attachment-filename', item.filename), element('small', '', `${size} · ${item.mime_type}`));
+    const button = element('button', 'secondary', '下载');
+    button.type = 'button';
+    button.dataset.attachmentId = item.id;
+    button.setAttribute('aria-label', `下载 ${item.filename}`);
+    row.append(info, button);
+    list.append(row);
+  }
+  $('attachments-empty').hidden = attachmentItems.length > 0;
+}
+async function loadAttachments() {
+  if (!attachmentActivity) return;
+  const request = ++attachmentRequest;
+  attachmentLoading = true;
+  updateAttachmentControls();
+  $('attachments-error').hidden = true;
+  try {
+    const data = await api(`/api/admin/activities/${attachmentActivity.id}/attachments`);
+    if (request !== attachmentRequest || !attachmentsDialog.open) return;
+    attachmentItems = data.items;
+    renderAttachments();
+  } catch (error) {
+    if (request === attachmentRequest && attachmentsDialog.open) errorAt('attachments-error', error);
+  } finally {
+    if (request === attachmentRequest) {
+      attachmentLoading = false;
+      updateAttachmentControls();
+    }
+  }
+}
+$('attachment-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!attachmentActivity || attachmentUploading) return;
+  $('attachments-error').hidden = true;
+  $('attachments-message').hidden = true;
+  const file = $('attachment-file').files[0];
+  if (!file) return errorAt('attachments-error', new Error('请先选择附件。'));
+  if (file.size > 10 * 1024 * 1024) return errorAt('attachments-error', new Error('文件大小不能超过 10 MiB。'));
+  if (!/\.(pdf|png|jpe?g)$/i.test(file.name) || (file.type && !['application/pdf', 'image/png', 'image/jpeg'].includes(file.type))) {
+    return errorAt('attachments-error', new Error('仅支持 PDF、PNG、JPEG 文件。'));
+  }
+  const generation = attachmentGeneration;
+  const activityId = attachmentActivity.id;
+  const current = () => generation === attachmentGeneration && attachmentsDialog.open && attachmentActivity?.id === activityId;
+  const form = new FormData();
+  form.append('file', file);
+  attachmentUploading = true;
+  updateAttachmentControls();
+  try {
+    const uploaded = await api(`/api/admin/activities/${activityId}/attachments`, { method: 'POST', body: form });
+    if (!current()) return;
+    // Ignore a list requested before the upload completed; it may lack the new file.
+    attachmentRequest++;
+    attachmentLoading = false;
+    attachmentItems = [uploaded, ...attachmentItems.filter((item) => item.id !== uploaded.id)];
+    renderAttachments();
+    $('attachment-form').reset();
+    $('attachments-message').textContent = `「${uploaded.filename}」上传成功。`;
+    $('attachments-message').hidden = false;
+    await loadAttachments();
+  } catch (error) {
+    if (current()) errorAt('attachments-error', error);
+  } finally {
+    if (current()) {
+      attachmentUploading = false;
+      updateAttachmentControls();
+    }
+  }
+});
+$('admin-attachment-list').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-attachment-id]');
+  if (!button || button.disabled || !attachmentActivity) return;
+  const item = attachmentItems.find((attachment) => String(attachment.id) === button.dataset.attachmentId);
+  if (!item) return;
+  const generation = attachmentGeneration;
+  const activityId = attachmentActivity.id;
+  const current = () => generation === attachmentGeneration && attachmentsDialog.open && attachmentActivity?.id === activityId;
+  button.disabled = true;
+  button.textContent = '下载中…';
+  $('attachments-error').hidden = true;
+  try {
+    await downloadFile(`/api/admin/activities/${activityId}/attachments/${item.id}/download`, item.filename, current);
+  } catch (error) {
+    if (current()) errorAt('attachments-error', error);
+  } finally {
+    if (current()) { button.disabled = false; button.textContent = '下载'; }
+  }
+});
+$('refresh-attachments').addEventListener('click', loadAttachments);
+$('close-attachments').addEventListener('click', closeAttachments);
+attachmentsDialog.addEventListener('cancel', (event) => { event.preventDefault(); closeAttachments(); });
+attachmentsDialog.addEventListener('close', () => { if (!attachmentsDialog.open) invalidateAttachments(); });
 api('/api/auth/me').then(showDashboard).catch(showLogin);

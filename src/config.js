@@ -27,6 +27,9 @@ module.exports = {
   port: positiveInteger(process.env.PORT, 3000, 'PORT'),
   production: process.env.NODE_ENV === 'production',
   publicBaseUrl,
+  attachmentRoot: process.env.ATTACHMENT_ROOT
+    ? path.resolve(__dirname, '..', process.env.ATTACHMENT_ROOT)
+    : path.join(__dirname, '..', 'storage', 'attachments'),
   db: {
     host: process.env.DB_HOST || '127.0.0.1',
     port: positiveInteger(process.env.DB_PORT, 3306, 'DB_PORT'),

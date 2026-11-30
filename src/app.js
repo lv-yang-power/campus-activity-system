@@ -5,8 +5,9 @@ const { asyncRoute, fail, ok } = require('./http');
 const { activityRoutes } = require('./activities');
 const { registrationRoutes } = require('./registrations');
 const { checkinRoutes } = require('./checkins');
+const { attachmentRoutes } = require('./attachments');
 
-function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
+function createApp(pool, { production = false, publicBaseUrl = '', attachmentRoot } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '64kb' }));
@@ -27,7 +28,7 @@ function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
   }));
 
   app.get('/api/admin/overview', requireAuth(pool), requireRole('admin', 'maintainer'), (req, res) => {
-    ok(res, { user: { id: req.user.id, username: req.user.username, role: req.user.role }, increment: 4 });
+    ok(res, { user: { id: req.user.id, username: req.user.username, role: req.user.role }, increment: 5 });
   });
   app.get('/api/admin/maintenance', requireAuth(pool), requireRole('maintainer'), (_req, res) => {
     ok(res, { access: 'maintainer' });
@@ -45,13 +46,18 @@ function createApp(pool, { production = false, publicBaseUrl = '' } = {}) {
   app.use('/api/admin', checkins.admin);
   app.use('/api/public', checkins.publicRoutes);
 
+  const attachments = attachmentRoutes(pool, { attachmentRoot });
+  app.use('/api/admin', attachments.admin);
+  app.use('/api/public', attachments.publicRoutes);
+
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', '接口不存在'));
   app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
   app.get('/activities/:activityId', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'activity.html')));
   app.get('/activities/:activityId/checkin', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'checkin.html')));
   app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 
-  app.use((error, _req, res, _next) => {
+  app.use((error, _req, res, next) => {
+    if (res.headersSent) return next(error);
     if (error.type === 'entity.parse.failed') return fail(res, 400, 'INVALID_JSON', '请求内容不是有效 JSON');
     if (error.type === 'entity.too.large') return fail(res, 413, 'PAYLOAD_TOO_LARGE', '请求内容过大');
     if (error.status && error.code) return fail(res, error.status, error.code, error.message);

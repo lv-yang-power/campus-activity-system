@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const { requireAuth, requireRole, requireActivityOwner } = require('./auth');
 const { asyncRoute, ok } = require('./http');
+const { stringifyCsv } = require('./csv');
 const { activityPhase, registrationGate, findPublicActivity, toSqlDate } = require('./activities');
 
 // The credential is a bearer secret: whoever types it can read or cancel that registration.
@@ -157,6 +158,66 @@ function escapeLike(value) {
   return value.replace(/[\\%_]/g, '\\$&');
 }
 
+function rosterFilter(query, defaultStatus = 'all') {
+  const status = query.status || defaultStatus;
+  if (!['all', 'active', 'cancelled'].includes(status)) throw problem(400, 'INVALID_FILTER', '报名状态筛选无效');
+  return { status, keyword: typeof query.keyword === 'string' ? query.keyword.trim().slice(0, 50) : '' };
+}
+
+async function rosterActivity(db, activityId) {
+  const [activities] = await db.execute(
+    'SELECT id, title, capacity, status FROM activities WHERE id = ? AND deleted_at IS NULL',
+    [String(activityId)],
+  );
+  if (!activities[0]) throw problem(404, 'ACTIVITY_NOT_FOUND', '活动不存在');
+  return { ...activities[0], capacity: Number(activities[0].capacity) };
+}
+
+async function rosterItems(db, activityId, { status, keyword }) {
+  const where = ['r.activity_id = ?'];
+  const values = [activityId];
+  if (status !== 'all') { where.push('r.status = ?'); values.push(status); }
+  if (keyword) {
+    where.push('(r.participant_name LIKE ? OR r.phone LIKE ? OR r.student_no LIKE ? OR r.college LIKE ?)');
+    const like = `%${escapeLike(keyword)}%`;
+    values.push(like, like, like, like);
+  }
+  // Explicit allowlist: credentials (including hashes) must never reach a roster or CSV.
+  const [rows] = await db.execute(
+    `SELECT r.id, r.participant_name, r.phone, r.student_no, r.college, r.status,
+            r.registered_at, r.cancelled_at, c.checked_in_at
+       FROM registrations r
+       LEFT JOIN checkins c ON c.registration_id = r.id
+      WHERE ${where.join(' AND ')}
+      ORDER BY r.registered_at DESC, r.id DESC`,
+    values,
+  );
+  return rows.map((row) => ({ ...row, checked_in_at: row.checked_in_at || null }));
+}
+
+async function rosterSummary(db, activity) {
+  // Deliberately independent of roster filters: cancelled checkins are not attendance.
+  const [[summary]] = await db.execute(
+    `SELECT COALESCE(SUM(r.status = 'active'), 0) AS active,
+            COALESCE(SUM(r.status = 'cancelled'), 0) AS cancelled,
+            COALESCE(SUM(r.status = 'active' AND c.id IS NOT NULL), 0) AS checked_in
+       FROM registrations r
+       LEFT JOIN checkins c ON c.registration_id = r.id
+      WHERE r.activity_id = ?`,
+    [activity.id],
+  );
+  const active = Number(summary.active);
+  const checkedIn = Number(summary.checked_in);
+  return {
+    active,
+    cancelled: Number(summary.cancelled),
+    checked_in: checkedIn,
+    checked_out: Math.max(0, active - checkedIn),
+    capacity: activity.capacity,
+    remaining: Math.max(0, activity.capacity - active),
+  };
+}
+
 function registrationRoutes(pool) {
   const admin = express.Router();
   const publicRoutes = express.Router();
@@ -275,60 +336,35 @@ function registrationRoutes(pool) {
   admin.use('/activities/:activityId', requireActivityOwner(pool));
 
   admin.get('/activities/:activityId/registrations', asyncRoute(async (req, res) => {
-    const status = req.query.status;
-    if (status && !['all', 'active', 'cancelled'].includes(status)) throw problem(400, 'INVALID_FILTER', '报名状态筛选无效');
-    const keyword = typeof req.query.keyword === 'string' ? req.query.keyword.trim().slice(0, 50) : '';
-    const [activities] = await pool.execute(
-      'SELECT id, title, capacity, status, registration_deadline, starts_at, ends_at FROM activities WHERE id = ? AND deleted_at IS NULL',
-      [String(req.params.activityId)],
-    );
-    if (!activities[0]) throw problem(404, 'ACTIVITY_NOT_FOUND', '活动不存在');
-    const activity = activities[0];
+    const filter = rosterFilter(req.query);
+    const activity = await rosterActivity(pool, req.params.activityId);
+    const items = await rosterItems(pool, activity.id, filter);
+    const summary = await rosterSummary(pool, activity);
+    ok(res, { activity, items, total: items.length, summary });
+  }));
 
-    const where = ['r.activity_id = ?'];
-    const values = [activity.id];
-    if (status && status !== 'all') { where.push('r.status = ?'); values.push(status); }
-    if (keyword) {
-      where.push('(r.participant_name LIKE ? OR r.phone LIKE ? OR r.student_no LIKE ? OR r.college LIKE ?)');
-      const like = `%${escapeLike(keyword)}%`;
-      values.push(like, like, like, like);
-    }
-    const [rows] = await pool.execute(
-      `SELECT r.id, r.participant_name, r.phone, r.student_no, r.college, r.status,
-              r.registered_at, r.cancelled_at, c.checked_in_at
-         FROM registrations r
-         LEFT JOIN checkins c ON c.registration_id = r.id
-        WHERE ${where.join(' AND ')}
-        ORDER BY r.registered_at DESC, r.id DESC`,
-      values,
+  // This route goes through the same server-side auth, role and activity-owner middleware
+  // above on every download; rosterActivity also rejects soft-deleted activities.
+  admin.get('/activities/:activityId/registrations/export', asyncRoute(async (req, res) => {
+    const filter = rosterFilter(req.query, 'active');
+    const activity = await rosterActivity(pool, req.params.activityId);
+    const items = await rosterItems(pool, activity.id, filter);
+    const csv = stringifyCsv(
+      ['报名编号', '姓名', '手机号', '学号', '学院', '报名状态', '报名时间', '取消时间', '签到状态', '签到时间'],
+      items.map((row) => [
+        row.id, row.participant_name, row.phone, row.student_no, row.college,
+        row.status === 'active' ? '有效' : '已取消', row.registered_at, row.cancelled_at,
+        row.status !== 'active' ? '不适用（已取消）' : row.checked_in_at ? '已签到' : '未签到',
+        row.checked_in_at,
+      ]),
+      { textColumns: [2, 3] },
     );
-    const [[summary]] = await pool.execute(
-      `SELECT COALESCE(SUM(r.status = 'active'), 0) AS active,
-              COALESCE(SUM(r.status = 'cancelled'), 0) AS cancelled,
-              COALESCE(SUM(r.status = 'active' AND c.id IS NOT NULL), 0) AS checked_in
-         FROM registrations r
-         LEFT JOIN checkins c ON c.registration_id = r.id
-        WHERE r.activity_id = ?`,
-      [activity.id],
-    );
-    const active = Number(summary.active);
-    ok(res, {
-      activity: { id: activity.id, title: activity.title, capacity: Number(activity.capacity), status: activity.status },
-      items: rows.map((row) => ({
-        id: row.id, participant_name: row.participant_name, phone: row.phone, student_no: row.student_no,
-        college: row.college, status: row.status, registered_at: row.registered_at,
-        cancelled_at: row.cancelled_at, checked_in_at: row.checked_in_at || null,
-      })),
-      total: rows.length,
-      summary: {
-        active,
-        cancelled: Number(summary.cancelled),
-        checked_in: Number(summary.checked_in),
-        checked_out: Math.max(0, active - Number(summary.checked_in)),
-        capacity: Number(activity.capacity),
-        remaining: Math.max(0, Number(activity.capacity) - active),
-      },
+    res.set({
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="activity-${activity.id}-registrations.csv"`,
+      'Cache-Control': 'no-store',
     });
+    res.send(csv);
   }));
 
   return { admin, publicRoutes };

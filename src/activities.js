@@ -252,8 +252,9 @@ function activityRoutes(pool, { publicBaseUrl = '' } = {}) {
     res.setHeader('Cache-Control', 'no-store');
     const activity = await findPublicActivity(pool, req.params.activityId);
     const [attachments] = await pool.execute('SELECT id, filename, size_bytes, mime_type FROM attachments WHERE activity_id = ? ORDER BY id', [activity.id]);
-    // Member five provides download URLs when the upload/download module is connected.
-    ok(res, { ...publicActivity(activity), attachments: attachments.map((file) => ({ ...file, download_url: null })) });
+    ok(res, { ...publicActivity(activity), attachments: attachments.map((file) => ({
+      ...file, download_url: `/api/public/activities/${activity.id}/attachments/${file.id}/download`,
+    })) });
   }));
 
   publicRoutes.get('/activities/:activityId/registration-status', asyncRoute(async (req, res) => {

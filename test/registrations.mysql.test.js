@@ -39,6 +39,14 @@ test('真实 MySQL：第三增量公开报名与报名名单验收', { skip: pro
       const response = await fetch(origin + route, { method, headers, body: data === undefined ? undefined : JSON.stringify(data) });
       return { status: response.status, ...(await response.json()) };
     }
+    async function exportRoster(id, query = '', user = 1) {
+      const response = await fetch(`${origin}/api/admin/activities/${id}/registrations/export${query}`, {
+        headers: user ? { Cookie: `campus_session=${tokens[user]}` } : {},
+      });
+      // response.text() strips the BOM; inspect raw bytes to verify Excel-compatible UTF-8.
+      const bytes = Buffer.from(await response.arrayBuffer());
+      return { status: response.status, headers: response.headers, bytes, text: bytes.toString('utf8') };
+    }
     const after = (hours) => toSqlDate(new Date(Date.now() + hours * 3600000).toISOString().slice(0, 19) + 'Z');
     const form = (change = {}) => ({ participant_name: '张同学', phone: '13800000001', student_no: '2024000001', college: '计算机学院', ...change });
     async function makeActivity({ capacity = 10, deadlineHours = 24, status = 'published' } = {}) {
@@ -224,6 +232,142 @@ test('真实 MySQL：第三增量公开报名与报名名单验收', { skip: pro
       assert.equal((await request('GET', `/api/admin/activities/${roster}/registrations?status=bad`, undefined, 1)).status, 400);
       assert.equal((await request('GET', '/api/admin/activities/999999/registrations', undefined, 1)).status, 404);
       assert.equal((await request('GET', `/api/admin/activities/${roster}/registrations`, undefined, 3)).status, 200, '维护人员可查看全部活动');
+    });
+
+    await t.test('导出复用名单筛选，默认有效、全量、取消、搜索与统计独立', async () => {
+      const roster = await makeActivity({ capacity: 5 });
+      const first = await register(roster, { participant_name: '导出甲', phone: '13500000001', student_no: '00001234' });
+      const second = await register(roster, { participant_name: '导出乙', phone: '13500000002', student_no: null });
+      const cancelled = await register(roster, { participant_name: '导出丙', phone: '13500000003', student_no: 'LONG00000000000000000001' });
+      for (const created of [first, second, cancelled]) assert.equal(created.status, 201);
+      for (const created of [first, cancelled]) {
+        await pool.execute('INSERT INTO checkins (activity_id, registration_id, checked_in_at) VALUES (?, ?, ?)', [roster, created.data.registration.id, after(0)]);
+      }
+      await request('POST', `/api/public/activities/${roster}/registrations/cancel`, { credential: cancelled.data.credential });
+      const expectedSummary = { active: 2, cancelled: 1, checked_in: 1, checked_out: 1, capacity: 5, remaining: 3 };
+      const defaultList = await request('GET', `/api/admin/activities/${roster}/registrations`, undefined, 1);
+      assert.equal(defaultList.data.total, 3, '原名单默认全部保持兼容');
+      assert.deepEqual(defaultList.data.summary, expectedSummary);
+
+      const defaultExport = await exportRoster(roster);
+      assert.equal(defaultExport.status, 200);
+      assert.match(defaultExport.headers.get('content-type'), /^text\/csv; charset=utf-8$/i);
+      assert.equal(defaultExport.headers.get('cache-control'), 'no-store');
+      assert.equal(defaultExport.headers.get('content-disposition'), `attachment; filename="activity-${roster}-registrations.csv"`);
+      assert.deepEqual([...defaultExport.bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
+      const header = '﻿"报名编号","姓名","手机号","学号","学院","报名状态","报名时间","取消时间","签到状态","签到时间"';
+      assert.equal(defaultExport.text.split('\r\n')[0], header);
+      assert.equal(defaultExport.text.split('\r\n').length, 4);
+      assert.match(defaultExport.text, /导出甲/);
+      assert.match(defaultExport.text, /导出乙/);
+      assert.doesNotMatch(defaultExport.text, /导出丙/);
+      assert.ok(defaultExport.text.includes('"\'13500000001","\'00001234"'));
+      assert.match(defaultExport.text, /"已签到"/);
+      assert.match(defaultExport.text, /"未签到"/);
+      assert.equal((await exportRoster(roster, '?status=active')).text, defaultExport.text);
+
+      const all = await exportRoster(roster, '?status=all');
+      assert.equal(all.text.split('\r\n').length, 5);
+      assert.match(all.text, /导出丙/);
+      assert.match(all.text, /"不适用（已取消）"/);
+      const cancelledOnly = await exportRoster(roster, '?status=cancelled');
+      assert.equal(cancelledOnly.text.split('\r\n').length, 3);
+      assert.match(cancelledOnly.text, /导出丙/);
+      assert.doesNotMatch(cancelledOnly.text, /导出甲|导出乙/);
+
+      for (const [query, expected] of [
+        ['?keyword=导出甲', ['导出甲']],
+        ['?status=all&keyword=13500000003', ['导出丙']],
+        ['?keyword=00001234', ['导出甲']],
+        ['?keyword=计算机学院', ['导出甲', '导出乙']],
+        ['?status=cancelled&keyword=导出丙', ['导出丙']],
+        ['?keyword=导出丙', []],
+        ['?keyword=%', []], ['?keyword=_', []], ['?keyword=\\', []],
+        ["?keyword=' OR 1=1 --", []],
+      ]) {
+        const params = new URLSearchParams(query.slice(1));
+        const encoded = `?${params.toString()}`;
+        const downloaded = await exportRoster(roster, encoded);
+        assert.equal(downloaded.status, 200, query);
+        for (const name of ['导出甲', '导出乙', '导出丙']) {
+          assert.equal(downloaded.text.includes(name), expected.includes(name), `${query}: ${name}`);
+        }
+        if (!params.has('status')) params.set('status', 'active');
+        const list = await request('GET', `/api/admin/activities/${roster}/registrations?${params}`, undefined, 1);
+        assert.equal(list.data.total, expected.length);
+        assert.deepEqual(list.data.summary, expectedSummary, '统计不受搜索和状态筛选影响');
+      }
+      const [secrets] = await pool.execute('SELECT credential_hash FROM registrations WHERE activity_id = ?', [roster]);
+      assert.doesNotMatch(all.text, /credential|凭证|password|token_hash/);
+      for (const row of secrets) assert.equal(all.text.includes(row.credential_hash), false);
+      for (const created of [first, second, cancelled]) assert.equal(all.text.includes(created.data.credential), false);
+      for (const query of ['?status=invalid', '?status=active&status=all', '?status[x]=all']) {
+        assert.equal((await exportRoster(roster, query)).status, 400);
+      }
+    });
+
+    await t.test('导出每次校验登录、活动归属、维护员权限及删除状态', async () => {
+      const roster = await makeActivity();
+      assert.equal((await exportRoster(roster, '', null)).status, 401);
+      assert.equal((await exportRoster(roster, '', 2)).status, 404);
+      assert.equal((await exportRoster(roster, '', 3)).status, 200);
+      await pool.execute('INSERT INTO activity_managers (activity_id, user_id) VALUES (?, ?)', [roster, 2]);
+      assert.equal((await exportRoster(roster, '', 2)).status, 200);
+      await pool.execute('DELETE FROM activity_managers WHERE activity_id = ? AND user_id = ?', [roster, 2]);
+      assert.equal((await exportRoster(roster, '', 2)).status, 404, '撤销管理关系立即生效');
+      await pool.execute('UPDATE users SET is_active = 0 WHERE id = 2');
+      try {
+        assert.equal((await exportRoster(roster, '', 2)).status, 401);
+      } finally {
+        await pool.execute('UPDATE users SET is_active = 1 WHERE id = 2');
+      }
+      await pool.execute('UPDATE admin_sessions SET expires_at = DATE_SUB(NOW(), INTERVAL 1 HOUR) WHERE user_id = 2');
+      try {
+        assert.equal((await exportRoster(roster, '', 2)).status, 401);
+      } finally {
+        await pool.execute('UPDATE admin_sessions SET expires_at = DATE_ADD(NOW(), INTERVAL 1 HOUR) WHERE user_id = 2');
+      }
+      assert.equal((await exportRoster(999999, '', 3)).status, 404);
+      assert.equal((await exportRoster('invalid', '', 3)).status, 400);
+      await pool.execute('UPDATE activities SET deleted_at = ? WHERE id = ?', [after(0), roster]);
+      for (const user of [1, 3]) {
+        const result = await exportRoster(roster, '', user);
+        assert.equal(result.status, 404);
+        assert.equal(result.headers.get('content-disposition'), null);
+      }
+    });
+
+    await t.test('零报名及全部取消统计为零有效，CSV仍包含完整表头', async () => {
+      const empty = await makeActivity({ capacity: 7 });
+      const expected = { active: 0, cancelled: 0, checked_in: 0, checked_out: 0, capacity: 7, remaining: 7 };
+      const list = await request('GET', `/api/admin/activities/${empty}/registrations`, undefined, 1);
+      assert.deepEqual(list.data.summary, expected);
+      assert.equal(list.data.total, 0);
+      const csv = await exportRoster(empty);
+      assert.equal(csv.status, 200);
+      assert.equal(csv.text.split('\r\n').length, 2);
+      const created = await register(empty);
+      await pool.execute('INSERT INTO checkins (activity_id, registration_id) VALUES (?, ?)', [empty, created.data.registration.id]);
+      await request('POST', `/api/public/activities/${empty}/registrations/cancel`, { credential: created.data.credential });
+      const cancelled = await request('GET', `/api/admin/activities/${empty}/registrations?status=active`, undefined, 1);
+      assert.deepEqual(cancelled.data.summary, { ...expected, cancelled: 1 });
+      assert.equal(cancelled.data.total, 0);
+      assert.equal((await exportRoster(empty)).text, csv.text);
+    });
+
+    await t.test('CSV端到端转义姓名学院与危险公式，不用标题生成下载文件名', async () => {
+      const roster = await makeActivity();
+      const created = await register(roster);
+      await pool.execute('UPDATE registrations SET participant_name = ?, college = ? WHERE id = ?', [
+        ' \t=HYPERLINK("bad")', '文,学院"\r\n第二行', created.data.registration.id,
+      ]);
+      await pool.execute('UPDATE activities SET title = ? WHERE id = ?', ['危险"标题\r\nX-Evil: yes', roster]);
+      const csv = await exportRoster(roster);
+      assert.equal(csv.status, 200);
+      assert.ok(csv.text.includes('"\' \t=HYPERLINK(""bad"")"'));
+      assert.ok(csv.text.includes('"文,学院""\r\n第二行"'));
+      assert.equal(csv.headers.get('content-disposition'), `attachment; filename="activity-${roster}-registrations.csv"`);
+      assert.equal(csv.headers.get('x-evil'), null);
     });
 
     await t.test('输入不合法时不写库，也不泄露内部错误', async () => {
