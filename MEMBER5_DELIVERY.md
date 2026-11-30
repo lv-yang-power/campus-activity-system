@@ -9,38 +9,34 @@
 - CSV 名单导出：全部有效报名或当前筛选结果，UTF-8 BOM、中文表头、公式注入防护。
 - 新增附件、CSV 与集成测试；更新旧附件契约测试、项目版本为 0.5.0、配置示例与 README。
 
-详细接口、配置与手动验收步骤见 `README.md` 的“第五增量升级与验收”。复用已有数据库表，不修改历史迁移、不新增空迁移。
+详细接口、配置与手动验收步骤见 README.md 的“第五增量升级与验收”。复用已有数据库表，不修改历史迁移、不新增空迁移。
 
 ## 验证记录
 
-- `npm test`：已运行，无失败；真实 MySQL 套件默认跳过，Windows 无文件符号链接权限时跳过相关一项。最终数量以命令输出为准。
+- npm test：已运行，无失败；真实 MySQL 套件默认跳过，Windows 无文件符号链接权限时跳过相关一项。最终数量以命令输出为准。
 - JavaScript 语法检查：已通过。
 - 安装依赖时 npm audit 报告 0 个已知漏洞（不等于完整安全保证）。
-- `npm run db:migrate`：四个历史迁移均已在本机 MySQL 成功执行。
-- `npm run test:mysql`：4 个套件、33 项测试全部通过，无失败或跳过。
-- `/api/health`：本机启动检查返回 HTTP 200，状态为 `ready`，数据库为 `connected`。
+- npm run db:migrate：四个历史迁移均已在本机 MySQL 成功执行。
+- npm run test:mysql：4 个套件、33 项测试全部通过，无失败或跳过。
+- /api/health：本机启动检查返回 HTTP 200，状态为 ready，数据库为 connected。
 - 尚未完成浏览器手动验收；自动测试通过不等于上线验收完成。
 
 ## 本地启动与补齐验收
 
 在项目目录的 PowerShell 中操作：
 
-```powershell
-# 仅在 .env 不存在时复制，不覆盖已有配置。
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
+    # 仅在 .env 不存在时复制，不覆盖已有配置。
+    if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
-用编辑器打开 `.env`，填写本机真实的 `DB_USER`、`DB_PASSWORD`，必要时调整地址和端口。密码只保存在本地，不要发送到聊天或提交 Git。
+用编辑器打开 .env，填写本机真实的 DB_USER、DB_PASSWORD，必要时调整地址和端口。密码只保存在本地，不要发送到聊天或提交 Git。
 
-```powershell
-npm run db:migrate
-npm run db:seed-admin
-npm test
-npm run test:mysql
-npm start
-```
+    npm run db:migrate
+    npm run db:seed-admin
+    npm test
+    npm run test:mysql
+    npm start
 
-打开 `http://localhost:3000`，使用种子脚本输出的账号和密码登录。注意保存首次生成的随机密码；重复运行种子脚本不重置已有账号。
+打开 http://localhost:3000，使用种子脚本输出的账号和密码登录。注意保存首次生成的随机密码；重复运行种子脚本不重置已有账号。
 
 验收：活动卡片“附件”→上传资料→发布后宣传页下载；名单页面查看统计→分别导出有效报名与当前筛选名单；退出登录或删除活动后，旧管理下载/导出链接不可继续使用。
 
