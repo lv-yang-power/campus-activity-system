@@ -111,7 +111,7 @@ test('真实 MySQL：第二增量接口与数据完整性验收', { skip: proces
       assert.equal(result.data.registration.reason, '报名名额已满');
       await pool.execute('INSERT INTO attachments (activity_id, filename, storage_path, size_bytes, mime_type) VALUES (?, ?, ?, ?, ?)', [activity.id, '活动资料.pdf', '/private/path.pdf', 2048, 'application/pdf']);
       const file = (await request('GET', publicRoute(activity.id), undefined, null)).data.attachments[0];
-      assert.equal(file.filename, '活动资料.pdf'); assert.equal(file.download_url, null); assert.equal(file.storage_path, undefined);
+      assert.equal(file.filename, '活动资料.pdf'); assert.equal(file.download_url, `${publicRoute(activity.id)}/attachments/${file.id}/download`); assert.equal(file.storage_path, undefined);
     });
 
     await t.test('撤回后关闭，重新发布恢复，截止时立即关闭，取消后不可重新发布', async () => {
@@ -169,7 +169,7 @@ test('真实 MySQL：第二增量接口与数据完整性验收', { skip: proces
     await t.test('关键操作审计与现有登录模块兼容', async () => {
       const [logs] = await pool.execute('SELECT action FROM audit_logs WHERE target_id = ? ORDER BY id', [activity.id]);
       for (const action of ['activity.create', 'activity.update', 'activity.publish', 'activity.withdraw', 'activity.cancel', 'activity.delete']) assert.ok(logs.some((log) => log.action === action));
-      assert.equal((await request('GET', '/api/admin/overview')).data.increment, 4);
+      assert.equal((await request('GET', '/api/admin/overview')).data.increment, 5);
     });
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
