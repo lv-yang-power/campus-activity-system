@@ -19,15 +19,27 @@
     npm install
     Copy-Item .env.example .env
 
+如果使用 CMD，复制配置文件的命令是 `copy .env.example .env`。已有 .env 时保留原配置，按需要更新其中的管理员初始化账号。
+
 编辑 .env，填写本机 MySQL 的 DB_USER 和 DB_PASSWORD。该用户需要创建数据库及建表权限。然后执行：
 
     npm run db:migrate
     npm run db:seed-admin
     npm start
 
-浏览器打开 <http://localhost:3000>。db:seed-admin 默认创建 demo_admin，并在终端显示一次随机测试密码；请保存该密码。若要使用自己设定的密码，先在 .env 写入至少 12 位的 ADMIN_PASSWORD。重复执行种子脚本不会重置已有账号密码。
+浏览器打开 <http://localhost:3000>。本地课程演示的默认登录账号为 **admin**，密码为 **123456**；db:seed-admin 使用 bcrypt 哈希保存密码。可通过 .env 中的 ADMIN_USERNAME、ADMIN_PASSWORD 自定义初始化账号。重复执行种子脚本不会修改已有账号或重置密码，更新 Git 代码也不会自动更改现有数据库中的账号。
+
+NODE_ENV=production 时，自定义 ADMIN_PASSWORD 必须至少 12 位；未设置密码则生成随机密码并在初始化终端显示。
 
 数据库迁移以文件名记录在 schema_migrations 表中，已执行的迁移不会再次运行。新功能请新增编号 SQL 文件，不要修改已经在其他成员电脑上执行过的迁移。
+
+## 数据库如何交接
+
+Git 同步代码、数据库建表/升级 SQL 和初始化脚本，不同步运行中的 MySQL 数据库。更换电脑或其他成员拉取代码后，需要自行安装并启动 MySQL，复制 .env.example 为 .env，填写各自的 MySQL 账号密码，再运行 `npm run db:migrate` 和 `npm run db:seed-admin`。新库即可使用 admin / 123456 登录，已有库不会因重新初始化丢失数据。
+
+MySQL 账号 DB_USER / DB_PASSWORD 用于连接数据库，和网页登录账号 ADMIN_USERNAME / ADMIN_PASSWORD 是两套凭据；各台电脑的数据库密码可以不同。本机 .env、MySQL 数据目录、真实报名记录与上传附件不提交到 Git。
+
+当前电脑上的账号、活动和报名记录已保存在本机 MySQL，关闭客户端、服务或网站均不会删除。若要把现有数据一并交给其他人，应单独导出所用数据库的 SQL 备份，在对方 MySQL 中导入，并同时复制 storage/attachments/ 附件目录；仅拉取代码会创建空的业务表，不会带上这台电脑的业务数据。
 
 ## 第一增量验收
 
