@@ -187,7 +187,7 @@ dialog::backdrop { background: #17352d80; backdrop-filter: blur(3px); }
 /* ---------- 成员三：管理端报名名单 ---------- */
 .roster-dialog { max-width: 980px; }
 .roster-dialog > .muted { margin: 0 0 16px; font-size: 12px; }
-.roster-summary { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; background: #eef3e7; border: 1px solid #dde7d1; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.roster-summary { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; background: #eef3e7; border: 1px solid #dde7d1; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
 .roster-summary div { display: grid; gap: 4px; }
 .roster-summary span { font-size: 11px; color: #6b7a63; }
 .roster-summary strong { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -215,6 +215,28 @@ dialog::backdrop { background: #17352d80; backdrop-filter: blur(3px); }
   .roster-table-wrap { max-height: 52vh; }
   .roster-table { min-width: 640px; }
   .roster-scroll-hint { display: block; }
+}
+
+/* ---------- 成员五：附件管理与名单导出 ---------- */
+.roster-scope-note { margin: 10px 0 16px; color: #596b59; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.roster-export-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.attachments-dialog { max-width: 700px; }
+.attachments-dialog .dialog-heading h2,.roster-dialog .dialog-heading h2 { overflow-wrap: anywhere; }
+.attachment-upload { padding: 18px; border: 1px solid #e0e5da; border-radius: 12px; margin-bottom: 20px; }
+.attachment-upload input { padding: 12px; min-height: 46px; margin: 0; }
+.attachment-upload .primary { justify-self: start; min-height: 43px; font-size: 13px; }
+.attachments-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.attachments-list-heading h3 { font-size: 16px; }
+.admin-attachment-list { list-style: none; padding: 0; margin: 0; }
+.admin-attachment-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid #e4e9de; }
+.attachment-info { display: grid; gap: 6px; min-width: 0; }
+.attachment-filename { font-size: 14px; overflow-wrap: anywhere; }
+.attachment-info small { font-size: 11px; color: #596b59; overflow-wrap: anywhere; }
+.admin-attachment-row .secondary { flex-shrink: 0; }
+@media(max-width:700px) {
+  .roster-export-actions .secondary { flex: 1 1 100%; }
+  .attachment-upload { padding: 14px; }
+  .attachment-upload .primary { width: 100%; justify-content: center; }
 }
 
 /* ---------- 成员四：扫码签到 ---------- */

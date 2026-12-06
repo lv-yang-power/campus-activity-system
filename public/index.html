@@ -62,12 +62,18 @@
       <div><span>未签到</span><strong id="roster-pending">—</strong></div>
       <div><span>已取消</span><strong id="roster-cancelled">—</strong></div>
       <div><span>剩余名额</span><strong id="roster-remaining">—</strong></div>
+      <div><span>签到率</span><strong id="roster-rate">—</strong></div>
     </div>
+    <p class="roster-scope-note">统计口径：以上为本活动全部报名统计，不随名单筛选变化；已签到、未签到仅统计有效报名。签到率 = 已签到 ÷ 有效报名，有效报名为 0 时为 0%。</p>
     <form id="roster-filter" class="roster-filter">
       <div><label for="roster-status">报名状态</label><select id="roster-status" name="status"><option value="all">全部</option><option value="active">有效</option><option value="cancelled">已取消</option></select></div>
       <div><label for="roster-keyword">搜索</label><input id="roster-keyword" name="keyword" maxlength="50" placeholder="姓名 / 手机号 / 学号 / 学院"></div>
       <button class="secondary" type="submit">筛选</button>
     </form>
+    <div class="roster-export-actions"><button id="export-active" class="secondary" type="button" disabled>导出全部有效报名</button><button id="export-filtered" class="secondary" type="button" disabled>导出当前筛选名单</button></div>
+    <p id="roster-export-scope" class="roster-scope-note" role="status">加载名单后可导出。</p>
+    <p id="roster-loading" class="muted" role="status" hidden>正在加载名单…</p>
+    <p id="roster-export-error" class="error" role="alert" hidden></p>
     <p id="roster-error" class="error" role="alert" hidden></p>
     <div class="roster-table-wrap">
       <table class="roster-table">
@@ -97,6 +103,22 @@
     <input id="checkin-url" class="checkin-link" readonly>
     <p id="checkin-message" class="success" role="status" hidden></p>
     <div class="checkin-actions"><button id="copy-checkin-link" class="secondary" type="button">复制链接</button><a id="download-checkin-qr" class="secondary" download="activity-checkin-qr.png">保存二维码</a><a id="open-checkin-page" class="primary" target="_blank" rel="noopener">打开签到页 ↗</a></div>
+  </dialog>
+  <dialog id="attachments-dialog" class="attachments-dialog" aria-labelledby="attachments-title">
+    <div class="dialog-heading"><div><p class="eyebrow">ACTIVITY ATTACHMENTS</p><h2 id="attachments-title">附件管理</h2></div><button id="close-attachments" class="icon-button" aria-label="关闭附件管理" type="button">×</button></div>
+    <p class="muted">上传活动资料，供同学在公开宣传页下载。</p>
+    <form id="attachment-form" class="attachment-upload">
+      <label for="attachment-file">选择附件</label>
+      <input id="attachment-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" aria-describedby="attachment-help" required>
+      <p id="attachment-help" class="roster-scope-note">支持 PDF、PNG、JPEG，每个文件不超过 10 MiB（10,485,760 字节）。文件内容以服务端校验为准。</p>
+      <button id="upload-attachment" class="primary" type="submit">上传附件</button>
+    </form>
+    <p id="attachments-error" class="error" role="alert" hidden></p>
+    <p id="attachments-message" class="success" role="status" hidden></p>
+    <div class="attachments-list-heading"><h3>已上传附件</h3><button id="refresh-attachments" class="text-button" type="button">刷新列表</button></div>
+    <p id="attachments-loading" class="muted" role="status" hidden>正在加载附件…</p>
+    <ul id="admin-attachment-list" class="admin-attachment-list" aria-live="polite"></ul>
+    <p id="attachments-empty" class="muted" hidden>暂无附件。</p>
   </dialog>
   <script src="/app.js" defer></script>
 </body>
