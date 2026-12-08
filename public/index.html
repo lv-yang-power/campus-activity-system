@@ -2,59 +2,110 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>校园活动 · 管理端</title><link rel="stylesheet" href="/styles.css">
+  <title>校园活动 · 管理端</title><link rel="stylesheet" href="/refresh.css">
 </head>
 <body>
-  <main id="auth-layout" class="layout">
+  <a id="skip-content" class="skip-link" href="#auth-layout">跳至主要内容</a>
+  <main id="auth-layout" class="layout" tabindex="-1">
     <section class="intro" aria-label="系统介绍">
       <div class="brand"><span class="brand-mark">A</span><span>校园活动 · 管理端</span></div>
-      <div class="intro-body"><p class="eyebrow">CAMPUS ACTIVITY SYSTEM</p><h1>让每场活动<br><em>有序发生。</em></h1><p class="intro-copy">在这里筹备活动、发布消息，让每一次相聚从一个清晰的计划开始。</p><div class="intro-note"><span>PLAN → PUBLISH → CONNECT</span><p>从一份草稿，到一次值得期待的校园相聚。</p></div></div>
-      <p class="intro-foot">高校学生活动全流程管理系统</p>
+      <div class="intro-body"><h1>让每场活动<br><em>有序发生。</em></h1><p class="intro-copy">在这里筹备活动、发布消息，让每一次相聚从一个清晰的计划开始。</p></div>
     </section>
     <section class="workspace">
       <div class="mobile-brand"><span class="brand-mark">A</span><span>校园活动 · 管理端</span></div>
       <div id="loading" class="card loading">正在检查登录状态…</div>
       <div id="login-view" class="card" hidden>
-        <div class="card-icon" aria-hidden="true">↗</div><p class="eyebrow">ADMIN SIGN IN</p><h2>欢迎回来</h2><p class="card-copy">请使用管理员账号进入管理端。</p>
-        <form id="login-form"><label for="username">账号</label><input id="username" name="username" autocomplete="username" placeholder="请输入管理员账号" required maxlength="50"><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required><p id="login-error" class="error" role="alert" hidden></p><button id="login-button" class="primary" type="submit">登录管理端 <span aria-hidden="true">→</span></button></form>
-        <p class="hint">请向项目维护人员获取管理员账号。</p>
+        <div class="card-icon" aria-hidden="true">A</div><h2>欢迎回来</h2><p class="card-copy">请使用管理员账号进入管理端。</p>
+        <form id="login-form"><label for="username">账号</label><input id="username" name="username" autocomplete="username" placeholder="请输入管理员账号" required maxlength="50"><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required><p id="login-error" class="error" role="alert" hidden></p><button id="login-button" class="primary" type="submit">登录管理端</button></form>
+
       </div>
     </section>
   </main>
   <main id="dashboard-view" class="admin-shell" hidden>
-    <header class="admin-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>校园活动 <small>管理工作台</small></span></a><div class="user-menu"><span id="display-name"></span><span id="display-role" class="role-tag"></span><button id="logout-button" class="text-button" type="button">退出登录</button></div></header>
-    <section class="admin-content">
-      <div class="page-heading"><div><p class="eyebrow">ACTIVITY WORKSPACE</p><h1>把好活动，带到校园。</h1><p class="muted">管理活动日程，发布宣传页，与同学分享下一次相聚。</p></div><button id="create-button" class="primary" type="button">＋ 新建活动</button></div>
-      <div class="summary-strip"><div><span>当前筛选活动</span><strong id="total-count">—</strong></div><div><span>报名开放中</span><strong id="open-count">—</strong></div><div><span>有效报名人次</span><strong id="registration-count">—</strong></div><div class="summary-note"><span class="status-dot"></span> 每个好计划，都从这里出发。</div></div>
-      <form id="filter-form" class="filters">
-        <div><label for="filter-type">活动类型</label><select id="filter-type" name="type_id"><option value="">全部类型</option></select></div>
-        <div><label for="filter-status">发布状态</label><select id="filter-status" name="status"><option value="">全部状态</option><option value="draft">草稿</option><option value="published">已发布</option><option value="withdrawn">已撤回</option><option value="cancelled">已取消</option></select></div>
-        <div><label for="filter-phase">活动阶段</label><select id="filter-phase" name="phase"><option value="">全部阶段</option><option value="registration_open">报名开放中</option><option value="registration_closed">报名已截止</option><option value="ongoing">进行中</option><option value="ended">已结束</option></select></div>
-        <div><label for="filter-from">开始时间从</label><input id="filter-from" name="from" type="datetime-local"></div><div><label for="filter-to">开始时间至</label><input id="filter-to" name="to" type="datetime-local"></div><button class="secondary" type="submit">筛选</button><button id="reset-filter" class="text-button" type="button">重置</button>
-      </form>
-      <p id="dashboard-error" class="error" role="alert" hidden></p><p id="notice" class="success" role="status" hidden></p>
-      <div class="list-heading"><h2>活动列表</h2><span class="muted">时间均为北京时间</span></div><section id="activity-list" class="activity-grid" aria-live="polite"><p class="muted">正在加载活动…</p></section>
-    </section>
-    <footer class="admin-footer">CAMPUS ACTIVITY SYSTEM <span>让每一次相聚，都值得期待。</span></footer>
+    <aside class="app-sidebar" aria-label="活动导航">
+      <button id="sidebar-toggle" class="brand sidebar-brand" type="button" aria-controls="sidebar-menu" aria-expanded="true" aria-label="收起侧栏"><span class="brand-mark" aria-hidden="true">A</span><span class="sidebar-brand-text">校园活动</span><svg class="ui-icon collapse-arrow" aria-hidden="true"><use href="/icons.svg#chevron"/></svg></button>
+      <div id="sidebar-menu" class="sidebar-menu"><nav id="sidebar-navigation" class="sidebar-nav" aria-label="活动快捷筛选"><span id="nav-indicator" class="nav-indicator" aria-hidden="true"></span>
+        <button id="quick-all" class="nav-item is-active" type="button" aria-label="全部活动"><span class="nav-symbol" aria-hidden="true"><svg class="ui-icon"><use href="/icons.svg#calendar"/></svg></span><span class="nav-label">全部活动</span></button>
+        <button id="quick-open" class="nav-item" type="button" aria-label="报名开放"><span class="nav-symbol" aria-hidden="true"><svg class="ui-icon"><use href="/icons.svg#ticket"/></svg></span><span class="nav-label">报名开放</span></button>
+        <button id="quick-draft" class="nav-item" type="button" aria-label="草稿箱"><span class="nav-symbol" aria-hidden="true"><svg class="ui-icon"><use href="/icons.svg#draft"/></svg></span><span class="nav-label">草稿箱</span></button>
+        <button id="quick-ended" class="nav-item" type="button" aria-label="已结束"><span class="nav-symbol" aria-hidden="true"><svg class="ui-icon"><use href="/icons.svg#archive"/></svg></span><span class="nav-label">已结束</span></button>
+      </nav></div>
+      <div class="sidebar-account"><span class="account-avatar" aria-hidden="true">A</span><div><strong id="display-name"></strong><span id="display-role"></span></div><button id="logout-button" class="logout-button" type="button">退出</button></div>
+    </aside>
+    <div class="app-main">
+      <section id="dashboard-content" class="admin-content" tabindex="-1">
+        <div class="page-heading"><div><h1>活动管理</h1></div><button id="create-button" class="primary" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/icons.svg#plus"/></svg>新建活动</button></div>
+        <section class="summary-strip" aria-label="当前筛选统计">
+          <div class="metric-card metric-primary"><div class="metric-top"><span class="metric-title">当前活动<span class="metric-unit">（数）</span></span></div><strong id="total-count">—</strong><div class="date-stack" aria-hidden="true"><span id="summary-month-number"></span><small id="summary-month-label"></small></div></div>
+          <div class="metric-card metric-secondary metric-open"><div class="metric-top"><span class="status-light" aria-hidden="true"></span><span class="metric-title">报名开放<span class="metric-unit">（数）</span></span></div><strong id="open-count">—</strong></div>
+          <div class="metric-card metric-secondary metric-registrations"><div class="metric-top"><span class="orange-line" aria-hidden="true"></span><span class="metric-title">有效报名<span class="metric-unit">（人次）</span></span></div><strong id="registration-count">—</strong></div>
+          <button id="next-activity" class="next-up" type="button" disabled><span>最近开始</span><strong id="next-activity-date">正在加载</strong><span id="next-activity-title" class="next-up-title"></span></button>
+        </section>
+        <section class="activity-surface" aria-labelledby="activity-list-title">
+          <div class="list-heading"><div><h2 id="activity-list-title">全部活动</h2><span id="list-count" class="muted">正在加载</span></div><span class="timezone-note">时间均为北京时间</span></div>
+          <form id="filter-form" class="filters">
+            <div class="search-field"><label class="sr-only" for="activity-search">搜索活动</label><span aria-hidden="true"><svg class="ui-icon"><use href="/icons.svg#search"/></svg></span><input id="activity-search" type="search" placeholder="搜索活动名称或地点" autocomplete="off"></div>
+            <div><label class="sr-only" for="filter-type">活动类型</label><select id="filter-type" name="type_id"><option value="">全部类型</option></select></div>
+            <div><label class="sr-only" for="filter-status">发布状态</label><select id="filter-status" name="status"><option value="">全部状态</option><option value="draft">草稿</option><option value="published">已发布</option><option value="withdrawn">已撤回</option><option value="cancelled">已取消</option></select></div>
+            <details id="advanced-filters" class="advanced-filters"><summary>更多筛选</summary><div class="advanced-filter-fields">
+              <div><label for="filter-phase">活动阶段</label><select id="filter-phase" name="phase"><option value="">全部阶段</option><option value="registration_open">报名开放中</option><option value="registration_closed">报名已截止</option><option value="ongoing">进行中</option><option value="ended">已结束</option></select></div>
+              <div><label for="filter-from">开始时间从</label><input id="filter-from" name="from" type="datetime-local"></div><div><label for="filter-to">开始时间至</label><input id="filter-to" name="to" type="datetime-local"></div>
+            </div></details>
+            <button class="secondary" type="submit">筛选</button><button id="reset-filter" class="text-button" type="button">重置</button>
+          </form>
+          <p id="dashboard-error" class="error" role="alert" hidden></p><p id="notice" class="success" role="status" hidden></p>
+          <section id="activity-list" class="activity-table-container" aria-live="polite"><p class="muted list-loading">正在加载活动…</p></section>
+        </section>
+      </section>
+    </div>
   </main>
   <dialog id="activity-dialog" class="editor-dialog" aria-labelledby="editor-title">
-    <div class="dialog-heading"><div><p class="eyebrow">ACTIVITY DETAILS</p><h2 id="editor-title">新建活动</h2></div><button id="close-editor" class="icon-button" aria-label="关闭编辑窗口" type="button">×</button></div>
+    <div class="dialog-heading"><div><h2 id="editor-title">新建活动</h2></div><button id="close-editor" class="icon-button" aria-label="关闭编辑窗口" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
     <form id="activity-form" class="editor-form">
+      <div id="editor-scroll" class="dialog-scroll editor-fields">
       <div class="full"><label for="activity-title">活动标题 <span>*</span></label><input id="activity-title" name="title" maxlength="150" placeholder="给这场活动起一个名字" required></div>
       <div><label for="activity-type">活动类型 <span>*</span></label><select id="activity-type" name="type_id" required></select></div><div><label for="activity-capacity">人数上限 <span>*</span></label><input id="activity-capacity" name="capacity" type="number" min="1" max="1000000" step="1" required placeholder="例如 100"></div>
       <div class="full"><label for="activity-description">活动介绍 <span>*</span></label><textarea id="activity-description" name="description" maxlength="10000" rows="5" placeholder="介绍活动内容、面向人群和参与须知…" required></textarea></div>
       <div class="full"><label for="activity-location">活动地点 <span>*</span></label><input id="activity-location" name="location" maxlength="200" placeholder="例如 学生活动中心 201 室" required></div>
       <div><label for="activity-deadline">报名截止时间 <span>*</span></label><input id="activity-deadline" name="registration_deadline" type="datetime-local" required></div><div><label for="activity-start">活动开始时间 <span>*</span></label><input id="activity-start" name="starts_at" type="datetime-local" required></div><div><label for="activity-end">活动结束时间 <span>*</span></label><input id="activity-end" name="ends_at" type="datetime-local" required></div><div><label for="activity-live">直播链接 <small>选填</small></label><input id="activity-live" name="live_url" type="url" maxlength="500" placeholder="https://…"></div>
-      <p class="hint full">时间均为北京时间。报名截止时间须早于开始时间，结束时间须晚于开始时间。编辑会保留已有报名。</p><p id="editor-error" class="error full" role="alert" hidden></p><div class="dialog-actions full"><button id="cancel-editor" class="secondary" type="button">返回</button><button id="save-activity" class="primary" type="submit">保存草稿</button></div>
+      <p class="hint full">时间均为北京时间。报名截止时间须早于开始时间，结束时间须晚于开始时间。编辑会保留已有报名。</p><p id="editor-error" class="error full" role="alert" hidden></p>
+      </div><div class="dialog-actions"><button id="cancel-editor" class="secondary" type="button">返回</button><button id="save-activity" class="primary" type="submit">保存草稿</button></div>
     </form>
   </dialog>
   <dialog id="promotion-dialog" class="promotion-dialog" aria-labelledby="promotion-title">
-    <div class="dialog-heading"><div><p class="eyebrow">SHARE THE MOMENT</p><h2 id="promotion-title">分享活动</h2></div><button id="close-promotion" class="icon-button" aria-label="关闭分享窗口" type="button">×</button></div><p class="muted">手机扫一扫，打开公开宣传页。</p><img id="promotion-qr" width="256" height="256" alt="活动报名宣传二维码">
+    <div id="promotion-scroll" class="dialog-scroll">
+    <div class="dialog-heading"><div><h2 id="promotion-title">分享活动</h2></div><button id="close-promotion" class="icon-button" aria-label="关闭分享窗口" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div><p class="muted">手机扫一扫，打开公开宣传页。</p><img id="promotion-qr" width="256" height="256" alt="活动报名宣传二维码">
     <label for="promotion-url">宣传页链接</label><input id="promotion-url" readonly><label for="registration-url">报名入口</label><input id="registration-url" readonly><p id="local-link-warning" class="hint" hidden>当前链接仅本机可访问。请使用手机可访问的站点地址生成二维码。</p><p id="promotion-message" class="success" role="status" hidden></p>
-    <div class="share-actions"><button id="copy-link" class="secondary" type="button">复制链接</button><a id="download-qr" class="secondary" download="activity-qr.png">保存二维码</a><a id="open-publicity" class="primary" target="_blank" rel="noopener">打开宣传页 ↗</a></div>
+    <div class="share-actions"><button id="copy-link" class="secondary" type="button">复制链接</button><a id="download-qr" class="secondary" download="activity-qr.png">保存二维码</a><a id="open-publicity" class="primary" target="_blank" rel="noopener">打开宣传页</a></div>
+
+    </div>
   </dialog>
-  <dialog id="roster-dialog" class="roster-dialog" aria-labelledby="roster-title">
-    <div class="dialog-heading"><div><p class="eyebrow">REGISTRATION ROSTER</p><h2 id="roster-title">报名名单</h2></div><button id="close-roster" class="icon-button" aria-label="关闭报名名单" type="button">×</button></div>
+
+  <dialog id="activity-workspace" class="activity-workspace" aria-labelledby="workspace-title">
+    <div id="workspace-scroll" class="dialog-scroll">
+    <div class="workspace-header"><div><h2 id="workspace-title"></h2><p id="workspace-subtitle" class="muted"></p></div><button id="close-workspace" class="icon-button" type="button" aria-label="关闭活动工作空间"><svg class="ui-icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
+    <p id="workspace-error" class="error" role="alert" hidden></p>
+    <div class="workspace-toolbar"><span id="workspace-status" class="badge"></span><div><button id="workspace-publish" class="primary" type="button" hidden>发布活动</button><button id="workspace-edit" class="secondary" type="button">编辑活动</button><a id="workspace-publicity" class="secondary" target="_blank" rel="noopener" hidden>查看宣传页</a></div></div>
+    <div id="workspace-tabs" class="workspace-tabs" role="tablist" aria-label="活动管理栏目">
+      <button id="tab-overview" type="button" role="tab" aria-controls="workspace-overview" aria-selected="true" data-workspace-tab="overview">活动概览</button>
+      <button id="tab-roster" type="button" role="tab" aria-controls="roster-dialog" aria-selected="false" data-workspace-tab="roster">报名名单</button>
+      <button id="tab-checkin" type="button" role="tab" aria-controls="checkin-dialog" aria-selected="false" data-workspace-tab="checkin">现场签到</button>
+      <button id="tab-attachments" type="button" role="tab" aria-controls="attachments-dialog" aria-selected="false" data-workspace-tab="attachments">活动附件</button>
+      <button id="tab-statistics" type="button" role="tab" aria-controls="workspace-statistics" aria-selected="false" data-workspace-tab="statistics">数据统计</button>
+    </div>
+    <div class="workspace-content">
+      <section id="workspace-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="overview-grid"><section><h3>活动信息</h3><dl id="workspace-details" class="overview-details"></dl></section><section class="overview-intro"><h3>活动介绍</h3><p id="workspace-description" class="long-text"></p></section></div>
+      </section>
+      <section id="workspace-statistics" role="tabpanel" aria-labelledby="tab-statistics" hidden>
+        <div class="section-heading"><div><h3>报名与签到总览</h3><p class="muted">统计全部有效报名，已取消报名不计入签到率。</p></div><button id="refresh-statistics" class="secondary" type="button">刷新数据</button></div>
+        <p id="statistics-error" class="error" role="alert" hidden></p><p id="statistics-loading" class="muted" role="status" hidden>正在加载统计…</p>
+        <div class="statistics-grid"><div><span>有效报名</span><strong id="stat-active">—</strong></div><div><span>已签到</span><strong id="stat-checked">—</strong></div><div><span>未签到</span><strong id="stat-pending">—</strong></div><div><span>已取消报名</span><strong id="stat-cancelled">—</strong></div><div><span>剩余名额</span><strong id="stat-remaining">—</strong></div><div><span>签到率</span><strong id="stat-rate">—</strong></div></div>
+        <div class="attendance-summary"><div><h3>签到完成情况</h3><p id="statistics-caption" class="muted">加载后展示有效报名的签到情况</p></div><div id="statistics-progress" class="attendance-track" role="progressbar" aria-label="有效报名签到率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="statistics-progress-fill"></span></div></div>
+
+      </section>
+  <section role="tabpanel" aria-labelledby="tab-roster" id="roster-dialog" class="roster-dialog workspace-panel" hidden>
+    <div class="dialog-heading" hidden><div><h2 id="roster-title">报名名单</h2></div><button id="close-roster" class="icon-button" aria-label="关闭报名名单" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
     <p id="roster-subtitle" class="muted"></p>
     <div class="roster-summary">
       <div><span>有效报名</span><strong id="roster-active">—</strong></div>
@@ -64,7 +115,7 @@
       <div><span>剩余名额</span><strong id="roster-remaining">—</strong></div>
       <div><span>签到率</span><strong id="roster-rate">—</strong></div>
     </div>
-    <p class="roster-scope-note">统计口径：以上为本活动全部报名统计，不随名单筛选变化；已签到、未签到仅统计有效报名。签到率 = 已签到 ÷ 有效报名，有效报名为 0 时为 0%。</p>
+    <p class="roster-scope-note">统计全部有效报名，不随名单筛选变化。</p>
     <form id="roster-filter" class="roster-filter">
       <div><label for="roster-status">报名状态</label><select id="roster-status" name="status"><option value="all">全部</option><option value="active">有效</option><option value="cancelled">已取消</option></select></div>
       <div><label for="roster-keyword">搜索</label><input id="roster-keyword" name="keyword" maxlength="50" placeholder="姓名 / 手机号 / 学号 / 学院"></div>
@@ -75,23 +126,23 @@
     <p id="roster-loading" class="muted" role="status" hidden>正在加载名单…</p>
     <p id="roster-export-error" class="error" role="alert" hidden></p>
     <p id="roster-error" class="error" role="alert" hidden></p>
-    <div class="roster-table-wrap">
+    <div class="roster-table-frame"><div class="roster-table-wrap">
       <table class="roster-table">
         <thead><tr><th>编号</th><th>姓名</th><th>手机号</th><th>学号</th><th>学院</th><th>报名时间</th><th>状态</th><th>签到</th></tr></thead>
         <tbody id="roster-body"></tbody>
       </table>
-    </div>
+    </div></div>
     <p id="roster-empty" class="muted" hidden>暂无报名记录。</p>
     <p class="roster-scroll-hint">左右滑动表格可查看完整名单</p>
-  </dialog>
-  <dialog id="checkin-dialog" class="checkin-dialog" aria-labelledby="checkin-dialog-title">
-    <div class="dialog-heading"><div><p class="eyebrow">ON-SITE CHECK-IN</p><h2 id="checkin-dialog-title">签到二维码</h2></div><button id="close-checkin" class="icon-button" aria-label="关闭签到设置" type="button">×</button></div>
+  </section>
+  <section role="tabpanel" aria-labelledby="tab-checkin" id="checkin-dialog" class="checkin-dialog workspace-panel" hidden>
+    <div class="dialog-heading" hidden><div><h2 id="checkin-dialog-title">签到二维码</h2></div><button id="close-checkin" class="icon-button" aria-label="关闭签到设置" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
     <p id="checkin-dialog-subtitle" class="muted"></p>
     <form id="checkin-settings-form" class="checkin-settings">
       <div><label for="checkin-start">签到开始时间</label><input id="checkin-start" name="checkin_starts_at" type="datetime-local" required></div>
       <div><label for="checkin-end">签到结束时间</label><input id="checkin-end" name="checkin_ends_at" type="datetime-local" required></div>
       <div class="full"><label for="checkin-mode">二维码模式</label><select id="checkin-mode" name="mode"><option value="static">静态签到码</option><option value="dynamic">30 秒动态签到码（防转发）</option></select></div>
-      <p class="hint full">签到结束时间不能晚于活动结束时间。动态码每 30 秒更新，服务端接受当前及上一有效期。</p>
+      <p class="hint full">签到结束时间不能晚于活动结束时间，动态码每 30 秒刷新。</p>
       <p id="checkin-settings-error" class="error full" role="alert" hidden></p>
       <div class="full checkin-actions"><button id="save-checkin-settings" class="primary" type="submit">保存并生成</button></div>
     </form>
@@ -102,15 +153,15 @@
     <label for="checkin-url">签到链接</label>
     <input id="checkin-url" class="checkin-link" readonly>
     <p id="checkin-message" class="success" role="status" hidden></p>
-    <div class="checkin-actions"><button id="copy-checkin-link" class="secondary" type="button">复制链接</button><a id="download-checkin-qr" class="secondary" download="activity-checkin-qr.png">保存二维码</a><a id="open-checkin-page" class="primary" target="_blank" rel="noopener">打开签到页 ↗</a></div>
-  </dialog>
-  <dialog id="attachments-dialog" class="attachments-dialog" aria-labelledby="attachments-title">
-    <div class="dialog-heading"><div><p class="eyebrow">ACTIVITY ATTACHMENTS</p><h2 id="attachments-title">附件管理</h2></div><button id="close-attachments" class="icon-button" aria-label="关闭附件管理" type="button">×</button></div>
+    <div class="checkin-actions"><button id="copy-checkin-link" class="secondary" type="button">复制链接</button><a id="download-checkin-qr" class="secondary" download="activity-checkin-qr.png">保存二维码</a><a id="open-checkin-page" class="primary" target="_blank" rel="noopener">打开签到页</a></div>
+  </section>
+  <section role="tabpanel" aria-labelledby="tab-attachments" id="attachments-dialog" class="attachments-dialog workspace-panel" hidden>
+    <div class="dialog-heading" hidden><div><h2 id="attachments-title">附件管理</h2></div><button id="close-attachments" class="icon-button" aria-label="关闭附件管理" type="button"><svg class="ui-icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
     <p class="muted">上传活动资料，供同学在公开宣传页下载。</p>
     <form id="attachment-form" class="attachment-upload">
       <label for="attachment-file">选择附件</label>
       <input id="attachment-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" aria-describedby="attachment-help" required>
-      <p id="attachment-help" class="roster-scope-note">支持 PDF、PNG、JPEG，每个文件不超过 10 MiB（10,485,760 字节）。文件内容以服务端校验为准。</p>
+      <p id="attachment-help" class="roster-scope-note">支持 PDF、PNG、JPEG，单文件不超过 10 MiB。</p>
       <button id="upload-attachment" class="primary" type="submit">上传附件</button>
     </form>
     <p id="attachments-error" class="error" role="alert" hidden></p>
@@ -119,6 +170,10 @@
     <p id="attachments-loading" class="muted" role="status" hidden>正在加载附件…</p>
     <ul id="admin-attachment-list" class="admin-attachment-list" aria-live="polite"></ul>
     <p id="attachments-empty" class="muted" hidden>暂无附件。</p>
+  </section>
+    </div>
+
+    </div>
   </dialog>
   <script src="/app.js" defer></script>
 </body>

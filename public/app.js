@@ -6,6 +6,16 @@ const promotion = $('promotion-dialog');
 const rosterDialog = $('roster-dialog');
 const checkinDialog = $('checkin-dialog');
 const attachmentsDialog = $('attachments-dialog');
+const activityWorkspace = $('activity-workspace');
+const workspacePanels = { overview: 'workspace-overview', roster: 'roster-dialog', checkin: 'checkin-dialog', attachments: 'attachments-dialog', statistics: 'workspace-statistics' };
+let workspaceActivity = null;
+let workspaceTab = 'overview';
+let workspaceGeneration = 0;
+const quickModes = ['all', 'open', 'draft', 'ended'];
+let activeQuickMode = 'all';
+let sidebarCollapsed = false;
+let listMotion = null;
+let editorMotion = null;
 let authGeneration = 0;
 let rosterGeneration = 0;
 let rosterLoadedFilters = null;
@@ -73,12 +83,14 @@ async function downloadFile(path, fallbackName, isCurrent) {
 }
 function errorAt(id, error) { $(id).textContent = error.message; $(id).hidden = false; }
 function showLogin() {
+  $('skip-content').href = '#auth-layout';
   authGeneration++;
-  listRequest++; editor.close(); promotion.close(); closeRoster(); closeAttachments();
+  listRequest++; editor.close(); promotion.close(); closeWorkspace();
   closeCheckin();
   $('loading').hidden = true; $('dashboard-view').hidden = true; $('auth-layout').hidden = false; $('login-view').hidden = false;
 }
 async function showDashboard(user) {
+  $('skip-content').href = '#dashboard-content';
   $('display-name').textContent = user.username;
   $('display-role').textContent = user.role === 'maintainer' ? '维护人员' : '活动管理员';
   $('auth-layout').hidden = true; $('dashboard-view').hidden = false;
@@ -91,52 +103,324 @@ async function showDashboard(user) {
 }
 function dateLabel(value) { return value ? value.slice(0, 16).replace('T', ' ') : '尚未发布'; }
 function element(tag, className, text) { const node = document.createElement(tag); node.className = className; if (text !== undefined) node.textContent = text; return node; }
-async function loadActivities() {
+const calendarFormatter = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'numeric', day: '2-digit', weekday: 'short' });
+const calendarMonths = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+function activityTime(value) { return Date.parse(value.replace(' ', 'T') + (/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? '' : '+08:00')); }
+function calendarParts(value) {
+  const date = value ? new Date(activityTime(value)) : new Date();
+  const parts = Object.fromEntries(calendarFormatter.formatToParts(date).map(({ type, value }) => [type, value]));
+  const month = Number(parts.month);
+  return { month: calendarMonths[month - 1], number: String(month).padStart(2, '0'), day: parts.day, week: parts.weekday };
+}
+function dateTicket(value) {
+  const date = calendarParts(value);
+  const ticket = element('span', 'date-ticket');
+  ticket.setAttribute('aria-hidden', 'true');
+  ticket.append(element('small', '', date.month), element('strong', '', date.day), element('span', '', date.week));
+  return ticket;
+}
+function inlineIcon(name) {
+  const icon = element('span', 'inline-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  // Names are fixed local symbols, never API or user-supplied markup.
+  icon.innerHTML = `<svg class="ui-icon"><use href="/icons.svg#${name}"/></svg>`;
+  return icon;
+}
+function renderActivities() {
+  const keyword = $('activity-search').value.trim().toLocaleLowerCase();
+  const visible = activities.filter((activity) => !keyword || `${activity.title} ${activity.location}`.toLocaleLowerCase().includes(keyword));
+  $('total-count').textContent = visible.length;
+  $('open-count').textContent = visible.filter((activity) => activity.registration?.open).length;
+  $('registration-count').textContent = visible.reduce((sum, activity) => sum + activity.registration_count, 0);
+  const month = calendarParts();
+  $('summary-month-number').textContent = month.number;
+  $('summary-month-label').textContent = month.month;
+  const upcoming = visible.filter((activity) => activity.status === 'published' && activityTime(activity.starts_at) > Date.now())
+    .sort((left, right) => activityTime(left.starts_at) - activityTime(right.starts_at))[0];
+  $('next-activity').disabled = !upcoming;
+  $('next-activity').dataset.id = upcoming ? String(upcoming.id) : '';
+  if (upcoming) {
+    const nextDate = calendarParts(upcoming.starts_at);
+    $('next-activity-date').textContent = `${nextDate.number}.${nextDate.day} · ${nextDate.week}`;
+    $('next-activity-title').textContent = upcoming.title;
+  } else {
+    $('next-activity-date').textContent = '暂无待开始活动';
+    $('next-activity-title').textContent = '';
+  }
+  $('list-count').textContent = `共 ${visible.length} 场活动`;
+  const list = $('activity-list');
+  list.replaceChildren();
+  if (!visible.length) {
+    const empty = element('div', 'empty-state');
+    const emptySymbol = element('span', 'empty-symbol');
+    emptySymbol.setAttribute('aria-hidden', 'true');
+    const emptyIcon = element('img', '');
+    emptyIcon.src = '/empty-calendar.svg'; emptyIcon.alt = ''; emptyIcon.width = 28; emptyIcon.height = 28;
+    emptySymbol.append(emptyIcon);
+    empty.append(emptySymbol, element('h3', '', activities.length ? '没有找到相关活动' : '暂无符合条件的活动'));
+    list.append(empty);
+    return;
+  }
+  const table = element('table', 'activity-table');
+  const head = document.createElement('thead');
+  const heading = document.createElement('tr');
+  for (const text of ['活动名称', '状态', '活动时间', '报名情况', '发布时间', '操作']) {
+    const cell = element('th', '', text); cell.setAttribute('scope', 'col'); heading.append(cell);
+  }
+  head.append(heading);
+  const body = document.createElement('tbody');
+  for (const activity of visible) {
+    const row = document.createElement('tr');
+    const name = element('td', 'activity-name-cell');
+    const identity = element('div', 'activity-identity');
+    identity.append(dateTicket(activity.starts_at));
+    const info = element('div', 'activity-name-info');
+    const title = element('button', 'activity-title-button', activity.title);
+    title.type = 'button'; title.dataset.action = 'manage'; title.dataset.id = activity.id;
+    const meta = element('div', 'activity-meta');
+    const location = element('span', 'activity-location');
+    location.append(inlineIcon('pin'), element('span', '', activity.location));
+    meta.append(element('span', 'type-tag', activity.type_name), location);
+    info.append(title, meta);
+    identity.append(info); name.append(identity);
+    const status = element('td', 'activity-status-cell');
+    status.append(element('span', `badge badge-${activity.phase}`, labels[activity.phase]));
+    const date = element('td', 'activity-date-cell');
+    date.setAttribute('data-label', '活动时间');
+    const starts = dateLabel(activity.starts_at);
+    const ends = dateLabel(activity.ends_at);
+    date.append(element('span', 'cell-main', starts), element('span', 'range-separator', '至'), element('span', 'cell-main', ends));
+    const registrations = element('td', 'activity-registration-cell');
+    registrations.setAttribute('data-label', '报名情况');
+    const count = element('div', 'registration-numbers');
+    count.append(element('strong', '', activity.registration_count), element('span', '', `/ ${activity.capacity} 人`));
+    const meter = element('div', 'mini-meter');
+    meter.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('span');
+    fill.style.width = `${Math.min(100, 100 * activity.registration_count / activity.capacity)}%`;
+    meter.append(fill); registrations.append(count, meter);
+    const published = element('td', 'activity-published-cell');
+    published.setAttribute('data-label', '发布时间');
+    published.append(element('span', 'cell-main', activity.published_at ? dateLabel(activity.published_at).slice(0, 10) : '尚未发布'), element('span', 'cell-secondary', activity.published_at ? dateLabel(activity.published_at).slice(11) : '保存为草稿'));
+    const actions = element('td', 'activity-actions-cell');
+    const actionRow = element('div', 'row-actions');
+    const manage = element('button', 'manage-button', '管理');
+    manage.type = 'button'; manage.dataset.action = 'manage'; manage.dataset.id = activity.id;
+    manage.setAttribute('aria-label', `管理 ${activity.title}`);
+    const more = element('details', 'row-menu');
+    const trigger = element('summary', '');
+    trigger.append(inlineIcon('more'), element('span', 'sr-only', '更多'));
+    trigger.setAttribute('aria-label', `${activity.title}的更多操作`);
+    const menu = element('div', 'row-menu-items');
+    const action = (key, text, danger = false) => {
+      const button = element('button', danger ? 'danger' : '', text);
+      button.type = 'button'; button.dataset.action = key; button.dataset.id = activity.id; menu.append(button);
+    };
+    const notStarted = Date.now() < Date.parse(activity.starts_at.replace(' ', 'T') + '+08:00');
+    if (notStarted && activity.status !== 'cancelled') action('edit', '编辑活动');
+    if (notStarted && ['draft', 'withdrawn'].includes(activity.status)) action('publish', activity.status === 'withdrawn' ? '重新发布' : '发布活动');
+    if (activity.published_at) action('promotion', '宣传链接与二维码');
+    if (activity.published_at) action('checkin', '现场签到');
+    action('roster', '报名名单'); action('attachments', '活动附件');
+    if (notStarted && activity.status === 'published') action('withdraw', '撤回发布', true);
+    if (activity.status !== 'cancelled' && Date.now() < Date.parse(activity.ends_at.replace(' ', 'T') + '+08:00')) action('cancel', '取消活动', true);
+    if (notStarted) action('delete', '删除活动', true);
+    more.append(trigger, menu); actionRow.append(manage, more); actions.append(actionRow);
+    row.append(name, status, date, registrations, published, actions); body.append(row);
+  }
+  table.append(head, body); list.append(table);
+}
+
+async function loadActivities({ direction = 0 } = {}) {
   const request = ++listRequest;
-  $('dashboard-error').hidden = true; $('activity-list').setAttribute('aria-busy', 'true');
+  $('dashboard-error').hidden = true;
+  $('activity-list').setAttribute('aria-busy', 'true');
   const query = new URLSearchParams();
   for (const [key, value] of new FormData($('filter-form'))) if (value) query.set(key, value);
   try {
     const data = await api(`/api/admin/activities?${query}`);
     if (request !== listRequest) return;
     activities = data.items;
-    $('total-count').textContent = data.total;
-    $('open-count').textContent = activities.filter((a) => a.registration.open).length;
-    $('registration-count').textContent = activities.reduce((sum, a) => sum + a.registration_count, 0);
-    const list = $('activity-list'); list.replaceChildren();
-    if (!activities.length) {
-      const empty = element('div', 'empty-state');
-      empty.append(element('span', 'empty-symbol', '↗'), element('h3', '', '下一场精彩，从这里开始'), element('p', 'muted', '暂无符合条件的活动。新建活动或调整筛选条件。')); list.append(empty);
-    }
-    for (const activity of activities) {
-      const card = element('article', 'activity-card'); const top = element('div', 'activity-card-top');
-      top.append(element('span', 'type-label', activity.type_name), element('span', `badge badge-${activity.phase}`, labels[activity.phase]));
-      card.append(top, element('h3', '', activity.title), element('p', 'activity-excerpt', activity.description));
-      const details = element('dl', 'activity-details');
-      for (const [label, value] of [['开始', dateLabel(activity.starts_at)], ['地点', activity.location], ['报名', `${activity.registration_count} / ${activity.capacity} 人`], ['发布', dateLabel(activity.published_at)]]) details.append(element('dt', '', label), element('dd', '', value));
-      card.append(details);
-      const actions = element('div', 'card-actions');
-      const notStarted = Date.now() < Date.parse(activity.starts_at.replace(' ', 'T') + '+08:00');
-      const action = (key, text, danger = false) => {
-        const button = element('button', `small-button${danger ? ' danger' : ''}`, text);
-        button.type = 'button'; button.dataset.action = key; button.dataset.id = activity.id; actions.append(button);
-      };
-      if (notStarted && activity.status !== 'cancelled') action('edit', '编辑');
-      if (notStarted && ['draft', 'withdrawn'].includes(activity.status)) action('publish', activity.status === 'withdrawn' ? '重新发布' : '发布');
-      if (activity.published_at) action('promotion', '宣传 / 二维码');
-      if (activity.published_at) action('checkin', '签到二维码');
-      action('roster', `报名名单 ${activity.registration_count}/${activity.capacity}`);
-      action('attachments', '附件管理');
-      if (notStarted && activity.status === 'published') action('withdraw', '撤回');
-      if (activity.status !== 'cancelled' && Date.now() < Date.parse(activity.ends_at.replace(' ', 'T') + '+08:00')) action('cancel', '取消活动', true);
-      if (notStarted) action('delete', '删除', true);
-      card.append(actions); list.append(card);
+    renderActivities();
+    animateListChange(direction);
+    if (workspaceActivity) {
+      const updated = activities.find((activity) => activity.id === workspaceActivity.id);
+      if (updated) { workspaceActivity = updated; fillWorkspace(updated); }
+      else closeWorkspace();
     }
   } catch (error) {
     if (request !== listRequest) return;
-    errorAt('dashboard-error', error); $('activity-list').replaceChildren(element('p', 'muted', '活动加载失败，请重新筛选或刷新页面。'));
+    errorAt('dashboard-error', error);
+    $('activity-list').replaceChildren(element('p', 'muted list-loading', '活动加载失败，请重新筛选或刷新页面。'));
   } finally { if (request === listRequest) $('activity-list').removeAttribute('aria-busy'); }
 }
+
+function fillWorkspace(activity) {
+  $('workspace-title').textContent = activity.title;
+  $('workspace-subtitle').textContent = `${activity.type_name || '校园活动'} · ${activity.location || '活动地点待确认'}`;
+  $('workspace-status').textContent = labels[activity.phase] || labels[activity.status] || '活动详情';
+  $('workspace-status').className = `badge badge-${activity.phase || activity.status}`;
+  const notStarted = Date.now() < Date.parse((activity.starts_at || '').replace(' ', 'T') + '+08:00');
+  $('workspace-edit').hidden = !notStarted || activity.status === 'cancelled';
+  $('workspace-publish').hidden = !notStarted || !['draft', 'withdrawn'].includes(activity.status);
+  $('workspace-publish').textContent = activity.status === 'withdrawn' ? '重新发布' : '发布活动';
+  $('workspace-publicity').hidden = !activity.published_at;
+  $('workspace-publicity').href = `/activities/${activity.id}`;
+  $('tab-checkin').disabled = !activity.published_at;
+  $('workspace-description').textContent = activity.description || '暂无活动介绍';
+  const details = $('workspace-details'); details.replaceChildren();
+  for (const [key, value] of [
+    ['活动类型', activity.type_name || '—'], ['活动地点', activity.location || '—'],
+    ['开始时间', dateLabel(activity.starts_at)], ['结束时间', dateLabel(activity.ends_at)],
+    ['报名截止', dateLabel(activity.registration_deadline)], ['人数上限', `${activity.capacity} 人`],
+    ['有效报名', `${activity.registration_count || 0} 人`], ['发布时间', dateLabel(activity.published_at)],
+  ]) details.append(element('dt', '', key), element('dd', '', value));
+}
+
+function hideWorkspacePanel(panel) { panel.hidden = true; panel.open = false; }
+
+function openWorkspacePanel(activity, tab) {
+  const previousTab = workspaceTab;
+  const wasOpen = activityWorkspace.open;
+  workspaceGeneration++;
+  if (tab !== 'roster') closeRoster();
+  if (tab !== 'checkin') closeCheckin();
+  if (tab !== 'attachments') closeAttachments();
+  workspaceActivity = activity;
+  workspaceTab = tab;
+  fillWorkspace(activity);
+  $('workspace-error').hidden = true;
+  for (const [key, panelId] of Object.entries(workspacePanels)) {
+    const active = key === tab;
+    $(panelId).hidden = !active;
+    if (['roster', 'checkin', 'attachments'].includes(key)) $(panelId).open = active;
+    $('tab-' + key).setAttribute('aria-selected', String(active));
+    $('tab-' + key).tabIndex = active ? 0 : -1;
+  }
+  $('workspace-scroll').scrollTop = 0;
+  if (!activityWorkspace.open) activityWorkspace.showModal();
+  else if (wasOpen && previousTab !== tab) {
+    const tabs = Object.keys(workspacePanels);
+    slideContent($(workspacePanels[tab]), Math.sign(tabs.indexOf(tab) - tabs.indexOf(previousTab)), true);
+  }
+}
+
+function closeWorkspace() {
+  workspaceGeneration++;
+  workspaceActivity = null;
+  closeRoster(); closeCheckin(); closeAttachments();
+  if (activityWorkspace.open) activityWorkspace.close();
+}
+
+function openWorkspaceTab(activity, tab) {
+  if (tab === 'roster') return openRoster(activity);
+  if (tab === 'checkin') { if (activity.published_at) openCheckin(activity); return; }
+  if (tab === 'attachments') return openAttachments(activity);
+  openWorkspacePanel(activity, tab);
+  if (tab === 'statistics') loadWorkspaceStatistics();
+}
+
+async function loadWorkspaceStatistics() {
+  if (!workspaceActivity || workspaceTab !== 'statistics') return;
+  const generation = ++workspaceGeneration;
+  const activityId = workspaceActivity.id;
+  $('statistics-error').hidden = true;
+  $('statistics-loading').hidden = false;
+  for (const key of ['active', 'checked', 'pending', 'cancelled', 'remaining', 'rate']) $('stat-' + key).textContent = '—';
+  $('statistics-progress-fill').style.width = '0%';
+  $('statistics-progress').setAttribute('aria-valuenow', '0');
+  try {
+    const { summary } = await api(`/api/admin/activities/${activityId}/registrations?`);
+    if (generation !== workspaceGeneration || !activityWorkspace.open) return;
+    const rate = summary.active > 0 ? Number((summary.checked_in / summary.active * 100).toFixed(1)) : 0;
+    const values = { active: summary.active, checked: summary.checked_in, pending: summary.checked_out, cancelled: summary.cancelled, remaining: summary.remaining, rate: `${rate}%` };
+    for (const [key, value] of Object.entries(values)) $('stat-' + key).textContent = value;
+    $('statistics-progress-fill').style.width = `${Math.min(100, rate)}%`;
+    $('statistics-progress').setAttribute('aria-valuenow', String(rate));
+    $('statistics-caption').textContent = `${summary.checked_in} / ${summary.active} 位有效报名者已完成签到`;
+  } catch (error) {
+    if (generation === workspaceGeneration) errorAt('statistics-error', error);
+  } finally { if (generation === workspaceGeneration) $('statistics-loading').hidden = true; }
+}
+
+function setQuickFilter(mode) {
+  const direction = Math.sign(quickModes.indexOf(mode) - quickModes.indexOf(activeQuickMode));
+  activeQuickMode = mode;
+  if (listMotion) { listMotion.cancel(); listMotion = null; }
+  $('filter-form').reset();
+  $('activity-search').value = '';
+  if (mode === 'open') $('filter-phase').value = 'registration_open';
+  if (mode === 'draft') $('filter-status').value = 'draft';
+  if (mode === 'ended') $('filter-phase').value = 'ended';
+  const names = { all: '全部活动', open: '报名开放', draft: '草稿箱', ended: '已结束活动' };
+  $('activity-list-title').textContent = names[mode];
+  for (const key of Object.keys(names)) {
+    $('quick-' + key).className = `nav-item${key === mode ? ' is-active' : ''}`;
+    $('quick-' + key).setAttribute('aria-current', key === mode ? 'page' : 'false');
+  }
+  $('sidebar-navigation').style.setProperty('--nav-index', String(quickModes.indexOf(mode)));
+  return loadActivities({ direction });
+}
+
+function reducedMotion() {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function slideContent(node, direction, horizontal = false) {
+  if (!direction || reducedMotion() || typeof node.animate !== 'function') return null;
+  const translate = horizontal ? `translateX(${direction * 20}px)` : `translateY(${direction * 20}px)`;
+  return node.animate([
+    { transform: translate, opacity: 0.72 },
+    { transform: horizontal ? 'translateX(0)' : 'translateY(0)', opacity: 1 },
+  ], { duration: 210, easing: 'cubic-bezier(.2,.75,.25,1)' });
+}
+
+function animateListChange(direction) {
+  if (listMotion) listMotion.cancel();
+  const horizontal = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 800px)').matches;
+  listMotion = slideContent($('activity-list'), direction, horizontal);
+}
+
+function setSidebarCollapsed(collapsed) {
+  sidebarCollapsed = Boolean(collapsed);
+  $('dashboard-view').dataset.sidebarCollapsed = String(sidebarCollapsed);
+  $('sidebar-toggle').setAttribute('aria-expanded', String(!sidebarCollapsed));
+  $('sidebar-toggle').setAttribute('aria-label', sidebarCollapsed ? '展开侧栏' : '收起侧栏');
+  updateSidebarInteractivity();
+}
+function updateSidebarInteractivity() {
+  const mobile = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 800px)').matches;
+  $('sidebar-menu').inert = sidebarCollapsed && mobile;
+}
+$('sidebar-toggle').addEventListener('click', () => setSidebarCollapsed(!sidebarCollapsed));
+setSidebarCollapsed(false);
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('resize', updateSidebarInteractivity);
+
+for (const mode of ['all', 'open', 'draft', 'ended']) $('quick-' + mode).addEventListener('click', () => setQuickFilter(mode));
+$('activity-search').addEventListener('input', renderActivities);
+$('close-workspace').addEventListener('click', closeWorkspace);
+activityWorkspace.addEventListener('close', () => { if (workspaceActivity) closeWorkspace(); });
+activityWorkspace.addEventListener('cancel', (event) => { event.preventDefault(); closeWorkspace(); });
+$('workspace-edit').addEventListener('click', () => { if (workspaceActivity) openEditor(workspaceActivity); });
+$('workspace-publish').addEventListener('click', () => { if (workspaceActivity) handleActivityAction(workspaceActivity, 'publish', $('workspace-publish')); });
+$('refresh-statistics').addEventListener('click', loadWorkspaceStatistics);
+$('workspace-tabs').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-workspace-tab]');
+  if (button && !button.disabled && workspaceActivity) openWorkspaceTab(workspaceActivity, button.dataset.workspaceTab);
+});
+$('workspace-tabs').addEventListener('keydown', (event) => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  const tabs = Object.keys(workspacePanels).filter((key) => !$('tab-' + key).disabled);
+  const current = tabs.indexOf(workspaceTab);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+  event.preventDefault(); $('tab-' + tabs[next]).focus();
+  if (workspaceActivity) openWorkspaceTab(workspaceActivity, tabs[next]);
+});
+
+if (document.addEventListener) document.addEventListener('click', (event) => {
+  for (const menu of document.querySelectorAll('.row-menu[open]')) if (!menu.contains(event.target)) menu.open = false;
+});
+
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault(); $('login-error').hidden = true; $('login-button').disabled = true;
   try {
@@ -147,33 +431,64 @@ loginForm.addEventListener('submit', async (event) => {
 $('logout-button').addEventListener('click', async () => {
   try { await api('/api/auth/logout', { method: 'POST' }); showLogin(); } catch (error) { errorAt('dashboard-error', error); }
 });
+$('next-activity').addEventListener('click', () => {
+  const activity = activities.find((item) => String(item.id) === $('next-activity').dataset.id);
+  if (activity) openWorkspaceTab(activity);
+});
 $('filter-form').addEventListener('submit', (event) => { event.preventDefault(); loadActivities(); });
-$('reset-filter').addEventListener('click', () => { $('filter-form').reset(); loadActivities(); });
+$('reset-filter').addEventListener('click', () => setQuickFilter('all'));
 function openEditor(activity = null) {
+  if (editorMotion) { editorMotion.cancel(); editorMotion = null; }
   editingId = activity?.id || null; activityForm.reset(); $('editor-error').hidden = true;
   $('editor-title').textContent = activity ? '编辑活动' : '新建活动'; $('save-activity').textContent = activity ? '保存修改' : '保存草稿';
   if (activity) for (const field of activityForm.elements) {
     if (field.name && Object.hasOwn(activity, field.name)) field.value = field.type === 'datetime-local' ? activity[field.name].replace(' ', 'T').slice(0, 16) : activity[field.name] ?? '';
   }
   editor.showModal();
+  $('editor-scroll').scrollTop = 0;
+  $('activity-title').focus?.();
+}
+function closeEditor() {
+  if (!editor.open || editorMotion) return;
+  if (reducedMotion() || typeof editor.animate !== 'function') { editor.close(); return; }
+  const motion = editor.animate([
+    { opacity: 1, transform: 'translateY(0) scale(1)' },
+    { opacity: 0, transform: 'translateY(8px) scale(.985)' },
+  ], { duration: 110, easing: 'ease-in', fill: 'forwards' });
+  editorMotion = motion;
+  motion.finished.then(() => {
+    if (editorMotion !== motion) return;
+    if (editor.open) editor.close();
+    editorMotion = null;
+    motion.cancel();
+  }).catch(() => {});
 }
 $('create-button').addEventListener('click', () => openEditor());
-$('close-editor').addEventListener('click', () => editor.close());
-$('cancel-editor').addEventListener('click', () => editor.close());
+$('close-editor').addEventListener('click', closeEditor);
+$('cancel-editor').addEventListener('click', closeEditor);
+editor.addEventListener('cancel', (event) => { event.preventDefault(); closeEditor(); });
 $('close-promotion').addEventListener('click', () => promotion.close());
 activityForm.addEventListener('submit', async (event) => {
   event.preventDefault(); $('editor-error').hidden = true; $('save-activity').disabled = true;
   const data = Object.fromEntries(new FormData(activityForm)); data.type_id = Number(data.type_id); data.capacity = Number(data.capacity);
   try {
     await api(`/api/admin/activities${editingId ? `/${editingId}` : ''}`, { method: editingId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-    editor.close(); showNotice(editingId ? '活动已更新，已有报名已保留。' : '草稿已保存，可在活动列表中发布。'); await loadActivities();
+    closeEditor(); showNotice(editingId ? '活动已更新，已有报名已保留。' : '草稿已保存，可在活动列表中发布。'); await loadActivities();
   } catch (error) { errorAt('editor-error', error); } finally { $('save-activity').disabled = false; }
 });
 function showNotice(message) { $('notice').textContent = message; $('notice').hidden = false; }
 $('activity-list').addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-action]'); if (!button) return;
-  const activity = activities.find((a) => String(a.id) === button.dataset.id); if (!activity) return;
-  const action = button.dataset.action; if (action === 'edit') return openEditor(activity);
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const activity = activities.find((item) => String(item.id) === button.dataset.id);
+  if (!activity) return;
+  const menu = button.closest('details');
+  if (menu) menu.open = false;
+  await handleActivityAction(activity, button.dataset.action, button);
+});
+async function handleActivityAction(activity, action, button) {
+  if (action === 'manage') return openWorkspaceTab(activity, 'overview');
+  if (action === 'edit') return openEditor(activity);
   if (action === 'roster') return openRoster(activity);
   if (action === 'checkin') return openCheckin(activity);
   if (action === 'attachments') return openAttachments(activity);
@@ -191,8 +506,8 @@ $('activity-list').addEventListener('click', async (event) => {
       await api(`/api/admin/activities/${activity.id}${action === 'delete' ? '' : `/${action}`}`, { method: action === 'delete' ? 'DELETE' : 'POST' });
       showNotice({ publish: '活动已发布，可以分享宣传页和二维码。', withdraw: '活动已撤回，报名入口已关闭。', cancel: '活动已取消，报名入口已关闭。', delete: '活动已删除。' }[action]); await loadActivities();
     }
-  } catch (error) { errorAt('dashboard-error', error); } finally { button.disabled = false; }
-});
+  } catch (error) { errorAt(activityWorkspace.open ? 'workspace-error' : 'dashboard-error', error); } finally { button.disabled = false; }
+}
 $('copy-link').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('promotion-url').value); $('promotion-message').textContent = '链接已复制'; }
   catch { $('promotion-url').focus(); $('promotion-url').select(); $('promotion-message').textContent = '已选中链接，请长按复制或按 Ctrl+C。'; }
@@ -210,7 +525,7 @@ function closeCheckin() {
   clearCheckinTimers();
   checkinLoadRequest++;
   checkinActivity = null;
-  if (checkinDialog.open) checkinDialog.close();
+  hideWorkspacePanel(checkinDialog);
 }
 
 function updateCheckinCountdown() {
@@ -268,7 +583,7 @@ function openCheckin(activity) {
   $('checkin-message').hidden = true;
   $('checkin-qr').removeAttribute('src');
   $('checkin-url').value = '';
-  checkinDialog.showModal();
+  openWorkspacePanel(activity, 'checkin');
   loadCheckinSettings(activity.id);
 }
 
@@ -327,7 +642,7 @@ function invalidateRoster() {
 }
 function closeRoster() {
   invalidateRoster();
-  if (rosterDialog.open) rosterDialog.close();
+  hideWorkspacePanel(rosterDialog);
 }
 function openRoster(activity) {
   invalidateRoster();
@@ -343,7 +658,7 @@ function openRoster(activity) {
   for (const id of ['active', 'checked', 'pending', 'cancelled', 'remaining', 'rate']) $('roster-' + id).textContent = '—';
   $('roster-body').replaceChildren();
   $('roster-empty').hidden = true;
-  if (!rosterDialog.open) rosterDialog.showModal();
+  openWorkspacePanel(activity, 'roster');
   loadRoster();
 }
 async function loadRoster() {
@@ -448,7 +763,7 @@ function invalidateAttachments() {
 }
 function closeAttachments() {
   invalidateAttachments();
-  if (attachmentsDialog.open) attachmentsDialog.close();
+  hideWorkspacePanel(attachmentsDialog);
 }
 function openAttachments(activity) {
   invalidateAttachments();
@@ -460,7 +775,7 @@ function openAttachments(activity) {
   $('attachments-empty').hidden = true;
   $('admin-attachment-list').replaceChildren();
   updateAttachmentControls();
-  if (!attachmentsDialog.open) attachmentsDialog.showModal();
+  openWorkspacePanel(activity, 'attachments');
   loadAttachments();
 }
 function renderAttachments() {

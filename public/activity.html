@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>校园活动</title><link rel="stylesheet" href="/styles.css">
+  <title>校园活动</title><link rel="stylesheet" href="/refresh.css">
 </head>
 <body class="public-body">
-  <header class="public-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>校园活动</span></a><span class="public-header-note">发现校园里的下一次相聚</span></header>
+  <header class="public-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>校园活动</span></a></header>
   <main class="public-main">
     <p id="public-loading" class="public-message" role="status">正在加载活动…</p>
     <section id="public-error" class="public-message" role="alert" hidden><h1>暂时无法查看活动</h1><p id="public-error-message"></p><button id="retry-public" class="secondary" type="button">重新加载</button></section>
     <article id="public-activity" hidden>
-      <section class="public-hero"><div class="hero-top"><span id="public-type" class="type-label"></span><span id="public-phase" class="badge"></span></div><p class="eyebrow">YOUR NEXT CAMPUS MOMENT</p><h1 id="public-title"></h1><p id="public-schedule"></p><div class="hero-decoration" aria-hidden="true">↗</div></section>
+      <section class="public-hero"><div class="public-date-ticket" aria-hidden="true"><small id="public-date-month"></small><strong id="public-date-day"></strong><span id="public-date-week"></span></div><div class="public-hero-copy"><div class="hero-top"><span id="public-type" class="type-label"></span><span id="public-phase" class="badge"></span></div><h1 id="public-title"></h1><p id="public-schedule"></p></div></section>
       <div class="public-columns"><div class="public-information">
-        <section class="public-section"><p class="eyebrow">ABOUT THE EVENT</p><h2>活动介绍</h2><p id="public-description" class="long-text"></p></section>
-        <section class="public-section"><h2>参与信息</h2><dl id="public-details" class="public-details"></dl><a id="public-live" class="secondary" target="_blank" rel="noopener noreferrer" hidden>前往直播 ↗</a></section>
+        <section class="public-section"><h2>活动介绍</h2><p id="public-description" class="long-text"></p></section>
+        <section class="public-section"><h2>参与信息</h2><dl id="public-details" class="public-details"></dl><a id="public-live" class="secondary" target="_blank" rel="noopener noreferrer" hidden>前往直播</a></section>
         <section id="public-attachments" class="public-section" hidden><h2>活动附件</h2><ul id="attachment-list" class="attachment-list"></ul></section>
       </div><aside class="public-sidebar">
-        <section id="registration" class="registration-panel" aria-labelledby="registration-title"><p class="eyebrow">JOIN THE MOMENT</p><h2 id="registration-title">一起参与这场活动</h2><p id="registration-status" class="registration-status" role="status"></p><div class="capacity-meter" aria-hidden="true"><span id="capacity-progress"></span></div><p id="public-capacity" class="muted"></p><a id="registration-entry" class="primary" href="#registration-form" hidden>查看报名入口 <span>→</span></a><div id="registration-form" tabindex="-1"><p class="hint">线上报名表即将开放，请关注主办方通知。</p></div><p class="hint">报名截止后入口自动关闭。活动信息以本页最新内容为准。</p><p id="refresh-warning" class="error" hidden>状态更新失败，请刷新页面后再报名。</p></section>
+        <section id="registration" class="registration-panel" aria-labelledby="registration-title"><h2 id="registration-title">一起参与这场活动</h2><p id="registration-status" class="registration-status" role="status"></p><div class="capacity-meter" aria-hidden="true"><span id="capacity-progress"></span></div><p id="public-capacity" class="muted"></p><a id="registration-entry" class="primary" href="#registration-form" hidden>立即报名</a><div id="registration-form" tabindex="-1"><p class="hint">线上报名表即将开放，请关注主办方通知。</p></div><p id="refresh-warning" class="error" hidden>状态更新失败，请刷新页面后再报名。</p></section>
       </aside></div>
+      <div id="mobile-registration-bar" class="mobile-registration-bar" hidden><span id="mobile-registration-status"></span><a class="primary" href="#registration">立即报名</a></div>
     </article>
   </main>
-  <footer class="public-footer">校园里，总有值得奔赴的相聚。<span>CAMPUS ACTIVITY SYSTEM</span></footer>
   <script src="/registration.js" defer></script>
   <script src="/activity.js" defer></script>
 </body>
