@@ -68,7 +68,9 @@ test('动态二维码令牌签发、篡改与过期校验', () => {
   assert.equal(dynamicTokenIsValid(activity.id, previous, now + 1000), true);
   assert.equal(dynamicTokenIsValid(activity.id, expired, now), false);
   assert.equal(dynamicTokenIsValid(activity.id + 1, current, now), false);
-  assert.equal(dynamicTokenIsValid(activity.id, `${current.slice(0, -1)}x`, now), false);
+  const tampered = current.slice(0, -1) + (current.endsWith('x') ? 'y' : 'x');
+  assert.notEqual(tampered, current);
+  assert.equal(dynamicTokenIsValid(activity.id, tampered, now), false);
   assert.equal(dynamicTokenIsValid(activity.id, 'not-a-token', now), false);
   assert.equal(TOKEN_PERIOD_MS, 30000);
 });

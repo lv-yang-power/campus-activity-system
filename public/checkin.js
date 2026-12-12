@@ -91,4 +91,16 @@ form.addEventListener('submit', async (event) => {
 });
 
 $('checkin-retry').addEventListener('click', loadStatus);
-loadStatus();
+async function initialize() {
+  // Bare legacy links opened by an activity manager lead to the QR/roster page.
+  // QR links explicitly stay on the participant form, even in an admin browser.
+  if (!token && new URLSearchParams(location.search).get('scan') !== '1') {
+    try {
+      await request(`/api/admin/activities/${encodeURIComponent(activityId)}/checkin`);
+      location.replace(`/admin/activities/${encodeURIComponent(activityId)}/checkin`);
+      return;
+    } catch { /* Public visitors never receive the private roster. */ }
+  }
+  loadStatus();
+}
+initialize();

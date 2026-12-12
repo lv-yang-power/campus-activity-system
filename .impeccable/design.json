@@ -1,0 +1,847 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T15:40:59.782Z",
+  "title": "Design System: 校园活动管理系统",
+  "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "工作青绿",
+        "tonalRamp": [
+          "oklch(15% 0.0292 188.30)",
+          "oklch(27% 0.0501 188.30)",
+          "oklch(39% 0.0710 188.30)",
+          "oklch(51% 0.0835 188.30)",
+          "oklch(63% 0.0835 188.30)",
+          "oklch(75% 0.0668 188.30)",
+          "oklch(87% 0.0418 188.30)",
+          "oklch(95% 0.0167 188.30)"
+        ]
+      },
+      "brand-dark": {
+        "role": "primary",
+        "displayName": "工作青绿深色",
+        "tonalRamp": [
+          "oklch(15% 0.0267 186.30)",
+          "oklch(27% 0.0458 186.30)",
+          "oklch(39% 0.0649 186.30)",
+          "oklch(51% 0.0763 186.30)",
+          "oklch(63% 0.0763 186.30)",
+          "oklch(75% 0.0611 186.30)",
+          "oklch(87% 0.0382 186.30)",
+          "oklch(95% 0.0153 186.30)"
+        ]
+      },
+      "brand-light": {
+        "role": "primary",
+        "displayName": "工作青绿浅色",
+        "tonalRamp": [
+          "oklch(15% 0.0059 168.49)",
+          "oklch(27% 0.0101 168.49)",
+          "oklch(39% 0.0143 168.49)",
+          "oklch(51% 0.0168 168.49)",
+          "oklch(63% 0.0168 168.49)",
+          "oklch(75% 0.0134 168.49)",
+          "oklch(87% 0.0084 168.49)",
+          "oklch(95% 0.0034 168.49)"
+        ]
+      },
+      "rail": {
+        "role": "primary",
+        "displayName": "外壳青绿",
+        "tonalRamp": [
+          "oklch(15% 0.0310 183.84)",
+          "oklch(27% 0.0531 183.84)",
+          "oklch(39% 0.0752 183.84)",
+          "oklch(51% 0.0884 183.84)",
+          "oklch(63% 0.0884 183.84)",
+          "oklch(75% 0.0708 183.84)",
+          "oklch(87% 0.0442 183.84)",
+          "oklch(95% 0.0177 183.84)"
+        ]
+      },
+      "metric-primary": {
+        "role": "secondary",
+        "displayName": "Unified mint metric",
+        "tonalRamp": [
+          "oklch(15% 0.0032 161.35)",
+          "oklch(27% 0.0054 161.35)",
+          "oklch(39% 0.0077 161.35)",
+          "oklch(51% 0.0091 161.35)",
+          "oklch(63% 0.0091 161.35)",
+          "oklch(75% 0.0073 161.35)",
+          "oklch(87% 0.0045 161.35)",
+          "oklch(95% 0.0018 161.35)"
+        ]
+      },
+      "metric-secondary": {
+        "role": "secondary",
+        "displayName": "摘要薄荷面",
+        "tonalRamp": [
+          "oklch(15% 0.0032 161.35)",
+          "oklch(27% 0.0054 161.35)",
+          "oklch(39% 0.0077 161.35)",
+          "oklch(51% 0.0091 161.35)",
+          "oklch(63% 0.0091 161.35)",
+          "oklch(75% 0.0073 161.35)",
+          "oklch(87% 0.0045 161.35)",
+          "oklch(95% 0.0018 161.35)"
+        ]
+      },
+      "next-up": {
+        "role": "secondary",
+        "displayName": "Pale yellow upcoming activity",
+        "tonalRamp": [
+          "oklch(15% 0.0296 95.22)",
+          "oklch(27% 0.0508 95.22)",
+          "oklch(39% 0.0720 95.22)",
+          "oklch(51% 0.0847 95.22)",
+          "oklch(63% 0.0847 95.22)",
+          "oklch(75% 0.0677 95.22)",
+          "oklch(87% 0.0423 95.22)",
+          "oklch(95% 0.0169 95.22)"
+        ]
+      },
+      "next-up-hover": {
+        "role": "secondary",
+        "displayName": "Pale yellow upcoming hover",
+        "tonalRamp": [
+          "oklch(15% 0.0296 95.22)",
+          "oklch(27% 0.0508 95.22)",
+          "oklch(39% 0.0720 95.22)",
+          "oklch(51% 0.0847 95.22)",
+          "oklch(63% 0.0847 95.22)",
+          "oklch(75% 0.0677 95.22)",
+          "oklch(87% 0.0423 95.22)",
+          "oklch(95% 0.0169 95.22)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "墨青",
+        "tonalRamp": [
+          "oklch(15% 0.0102 188.98)",
+          "oklch(27% 0.0174 188.98)",
+          "oklch(39% 0.0247 188.98)",
+          "oklch(51% 0.0291 188.98)",
+          "oklch(63% 0.0291 188.98)",
+          "oklch(75% 0.0233 188.98)",
+          "oklch(87% 0.0145 188.98)",
+          "oklch(95% 0.0058 188.98)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "灰绿",
+        "tonalRamp": [
+          "oklch(15% 0.0098 170.10)",
+          "oklch(27% 0.0167 170.10)",
+          "oklch(39% 0.0237 170.10)",
+          "oklch(51% 0.0279 170.10)",
+          "oklch(63% 0.0279 170.10)",
+          "oklch(75% 0.0223 170.10)",
+          "oklch(87% 0.0140 170.10)",
+          "oklch(95% 0.0056 170.10)"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "浅薄荷背景",
+        "tonalRamp": [
+          "oklch(15% 0.0045 172.36)",
+          "oklch(27% 0.0077 172.36)",
+          "oklch(39% 0.0109 172.36)",
+          "oklch(51% 0.0128 172.36)",
+          "oklch(63% 0.0128 172.36)",
+          "oklch(75% 0.0102 172.36)",
+          "oklch(87% 0.0064 172.36)",
+          "oklch(95% 0.0026 172.36)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "白色",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(27% 0.0000 0.00)",
+          "oklch(39% 0.0000 0.00)",
+          "oklch(51% 0.0000 0.00)",
+          "oklch(63% 0.0000 0.00)",
+          "oklch(75% 0.0000 0.00)",
+          "oklch(87% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "绿灰轮廓",
+        "tonalRamp": [
+          "oklch(15% 0.0055 160.60)",
+          "oklch(27% 0.0095 160.60)",
+          "oklch(39% 0.0135 160.60)",
+          "oklch(51% 0.0159 160.60)",
+          "oklch(63% 0.0159 160.60)",
+          "oklch(75% 0.0127 160.60)",
+          "oklch(87% 0.0079 160.60)",
+          "oklch(95% 0.0032 160.60)"
+        ]
+      },
+      "workspace-line": {
+        "role": "neutral",
+        "displayName": "工作区细轮廓",
+        "tonalRamp": [
+          "oklch(15% 0.0042 170.26)",
+          "oklch(27% 0.0071 170.26)",
+          "oklch(39% 0.0101 170.26)",
+          "oklch(51% 0.0119 170.26)",
+          "oklch(63% 0.0119 170.26)",
+          "oklch(75% 0.0095 170.26)",
+          "oklch(87% 0.0059 170.26)",
+          "oklch(95% 0.0024 170.26)"
+        ]
+      },
+      "table-header": {
+        "role": "neutral",
+        "displayName": "浅绿表头",
+        "tonalRamp": [
+          "oklch(15% 0.0020 153.78)",
+          "oklch(27% 0.0035 153.78)",
+          "oklch(39% 0.0049 153.78)",
+          "oklch(51% 0.0058 153.78)",
+          "oklch(63% 0.0058 153.78)",
+          "oklch(75% 0.0046 153.78)",
+          "oklch(87% 0.0029 153.78)",
+          "oklch(95% 0.0012 153.78)"
+        ]
+      },
+      "input-line": {
+        "role": "neutral",
+        "displayName": "输入轮廓",
+        "tonalRamp": [
+          "oklch(15% 0.0048 152.57)",
+          "oklch(27% 0.0082 152.57)",
+          "oklch(39% 0.0116 152.57)",
+          "oklch(51% 0.0136 152.57)",
+          "oklch(63% 0.0136 152.57)",
+          "oklch(75% 0.0109 152.57)",
+          "oklch(87% 0.0068 152.57)",
+          "oklch(95% 0.0027 152.57)"
+        ]
+      },
+      "field-hover": {
+        "role": "neutral",
+        "displayName": "输入悬停面",
+        "tonalRamp": [
+          "oklch(15% 0.0024 145.52)",
+          "oklch(27% 0.0041 145.52)",
+          "oklch(39% 0.0057 145.52)",
+          "oklch(51% 0.0068 145.52)",
+          "oklch(63% 0.0068 145.52)",
+          "oklch(75% 0.0054 145.52)",
+          "oklch(87% 0.0034 145.52)",
+          "oklch(95% 0.0014 145.52)"
+        ]
+      },
+      "field-line-hover": {
+        "role": "neutral",
+        "displayName": "输入悬停轮廓",
+        "tonalRamp": [
+          "oklch(15% 0.0167 156.97)",
+          "oklch(27% 0.0286 156.97)",
+          "oklch(39% 0.0406 156.97)",
+          "oklch(51% 0.0477 156.97)",
+          "oklch(63% 0.0477 156.97)",
+          "oklch(75% 0.0382 156.97)",
+          "oklch(87% 0.0239 156.97)",
+          "oklch(95% 0.0095 156.97)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "输入焦点灰绿",
+        "tonalRamp": [
+          "oklch(15% 0.0287 163.57)",
+          "oklch(27% 0.0492 163.57)",
+          "oklch(39% 0.0696 163.57)",
+          "oklch(51% 0.0819 163.57)",
+          "oklch(63% 0.0819 163.57)",
+          "oklch(75% 0.0655 163.57)",
+          "oklch(87% 0.0410 163.57)",
+          "oklch(95% 0.0164 163.57)"
+        ]
+      },
+      "chart-open": {
+        "role": "secondary",
+        "displayName": "开放柱",
+        "tonalRamp": [
+          "oklch(15% 0.0372 180.23)",
+          "oklch(27% 0.0637 180.23)",
+          "oklch(39% 0.0902 180.23)",
+          "oklch(51% 0.1062 180.23)",
+          "oklch(63% 0.1062 180.23)",
+          "oklch(75% 0.0849 180.23)",
+          "oklch(87% 0.0531 180.23)",
+          "oklch(95% 0.0212 180.23)"
+        ]
+      },
+      "chart-draft": {
+        "role": "secondary",
+        "displayName": "待发布柱",
+        "tonalRamp": [
+          "oklch(15% 0.0490 90.06)",
+          "oklch(27% 0.0840 90.06)",
+          "oklch(39% 0.1190 90.06)",
+          "oklch(51% 0.1400 90.06)",
+          "oklch(63% 0.1400 90.06)",
+          "oklch(75% 0.1120 90.06)",
+          "oklch(87% 0.0700 90.06)",
+          "oklch(95% 0.0280 90.06)"
+        ]
+      },
+      "chart-closed": {
+        "role": "secondary",
+        "displayName": "截止柱",
+        "tonalRamp": [
+          "oklch(15% 0.0229 181.27)",
+          "oklch(27% 0.0393 181.27)",
+          "oklch(39% 0.0556 181.27)",
+          "oklch(51% 0.0654 181.27)",
+          "oklch(63% 0.0654 181.27)",
+          "oklch(75% 0.0523 181.27)",
+          "oklch(87% 0.0327 181.27)",
+          "oklch(95% 0.0131 181.27)"
+        ]
+      },
+      "chart-ongoing": {
+        "role": "secondary",
+        "displayName": "进行中柱",
+        "tonalRamp": [
+          "oklch(15% 0.0325 180.93)",
+          "oklch(27% 0.0557 180.93)",
+          "oklch(39% 0.0789 180.93)",
+          "oklch(51% 0.0929 180.93)",
+          "oklch(63% 0.0929 180.93)",
+          "oklch(75% 0.0743 180.93)",
+          "oklch(87% 0.0464 180.93)",
+          "oklch(95% 0.0186 180.93)"
+        ]
+      },
+      "chart-ended": {
+        "role": "secondary",
+        "displayName": "结束柱",
+        "tonalRamp": [
+          "oklch(15% 0.0108 175.78)",
+          "oklch(27% 0.0186 175.78)",
+          "oklch(39% 0.0263 175.78)",
+          "oklch(51% 0.0309 175.78)",
+          "oklch(63% 0.0309 175.78)",
+          "oklch(75% 0.0248 175.78)",
+          "oklch(87% 0.0155 175.78)",
+          "oklch(95% 0.0062 175.78)"
+        ]
+      },
+      "chart-cancelled": {
+        "role": "secondary",
+        "displayName": "取消柱",
+        "tonalRamp": [
+          "oklch(15% 0.0071 167.75)",
+          "oklch(27% 0.0122 167.75)",
+          "oklch(39% 0.0172 167.75)",
+          "oklch(51% 0.0203 167.75)",
+          "oklch(63% 0.0203 167.75)",
+          "oklch(75% 0.0162 167.75)",
+          "oklch(87% 0.0101 167.75)",
+          "oklch(95% 0.0041 167.75)"
+        ]
+      },
+      "status-open": {
+        "role": "secondary",
+        "displayName": "开放状态文字",
+        "tonalRamp": [
+          "oklch(15% 0.0287 164.63)",
+          "oklch(27% 0.0492 164.63)",
+          "oklch(39% 0.0697 164.63)",
+          "oklch(51% 0.0820 164.63)",
+          "oklch(63% 0.0820 164.63)",
+          "oklch(75% 0.0656 164.63)",
+          "oklch(87% 0.0410 164.63)",
+          "oklch(95% 0.0164 164.63)"
+        ]
+      },
+      "status-open-bg": {
+        "role": "secondary",
+        "displayName": "开放状态底色",
+        "tonalRamp": [
+          "oklch(15% 0.0075 158.59)",
+          "oklch(27% 0.0129 158.59)",
+          "oklch(39% 0.0182 158.59)",
+          "oklch(51% 0.0215 158.59)",
+          "oklch(63% 0.0215 158.59)",
+          "oklch(75% 0.0172 158.59)",
+          "oklch(87% 0.0107 158.59)",
+          "oklch(95% 0.0043 158.59)"
+        ]
+      },
+      "error": {
+        "role": "secondary",
+        "displayName": "错误文字",
+        "tonalRamp": [
+          "oklch(15% 0.0415 28.99)",
+          "oklch(27% 0.0712 28.99)",
+          "oklch(39% 0.1008 28.99)",
+          "oklch(51% 0.1186 28.99)",
+          "oklch(63% 0.1186 28.99)",
+          "oklch(75% 0.0949 28.99)",
+          "oklch(87% 0.0593 28.99)",
+          "oklch(95% 0.0237 28.99)"
+        ]
+      },
+      "error-bg": {
+        "role": "secondary",
+        "displayName": "错误底色",
+        "tonalRamp": [
+          "oklch(15% 0.0059 31.08)",
+          "oklch(27% 0.0101 31.08)",
+          "oklch(39% 0.0143 31.08)",
+          "oklch(51% 0.0168 31.08)",
+          "oklch(63% 0.0168 31.08)",
+          "oklch(75% 0.0134 31.08)",
+          "oklch(87% 0.0084 31.08)",
+          "oklch(95% 0.0034 31.08)"
+        ]
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "成功文字",
+        "tonalRamp": [
+          "oklch(15% 0.0285 156.49)",
+          "oklch(27% 0.0489 156.49)",
+          "oklch(39% 0.0693 156.49)",
+          "oklch(51% 0.0815 156.49)",
+          "oklch(63% 0.0815 156.49)",
+          "oklch(75% 0.0652 156.49)",
+          "oklch(87% 0.0408 156.49)",
+          "oklch(95% 0.0163 156.49)"
+        ]
+      },
+      "success-bg": {
+        "role": "secondary",
+        "displayName": "成功底色",
+        "tonalRamp": [
+          "oklch(15% 0.0055 154.47)",
+          "oklch(27% 0.0094 154.47)",
+          "oklch(39% 0.0134 154.47)",
+          "oklch(51% 0.0157 154.47)",
+          "oklch(63% 0.0157 154.47)",
+          "oklch(75% 0.0126 154.47)",
+          "oklch(87% 0.0079 154.47)",
+          "oklch(95% 0.0031 154.47)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "登录介绍",
+        "purpose": "登录页的大型介绍文字，手机隐藏。"
+      },
+      "headline": {
+        "displayName": "工作台主标题",
+        "purpose": "桌面活动管理标题，手机按断点收紧。"
+      },
+      "public-headline": {
+        "displayName": "公开活动标题",
+        "purpose": "公开活动页面的主要标题。"
+      },
+      "title": {
+        "displayName": "弹窗标题",
+        "purpose": "通用对话框标题。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "基础中文正文。"
+      },
+      "label": {
+        "displayName": "表单标签",
+        "purpose": "表单字段名称。"
+      },
+      "button": {
+        "displayName": "按钮文字",
+        "purpose": "主要与次要按钮。"
+      },
+      "metric": {
+        "displayName": "摘要数字",
+        "purpose": "首页三项真实活动摘要。"
+      },
+      "metadata": {
+        "displayName": "辅助信息",
+        "purpose": "列表类型、地点、状态、次级时间与计数统一13px。"
+      },
+      "caption": {
+        "displayName": "窄屏图表分类",
+        "purpose": "手机分布分类12px；窄屏减少列间隔保证三字分类完整。"
+      },
+      "calendar-caption": {
+        "displayName": "日期牌文字",
+        "purpose": "独立11px月/星期，50×70px日期牌。"
+      },
+      "section-title": {
+        "displayName": "分区标题",
+        "purpose": "桌面分布17px，手机16px。"
+      },
+      "list-title": {
+        "displayName": "列表标题",
+        "purpose": "桌面18px，手机17px。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "shell-ambient",
+        "value": "0 16px 44px #27564a12",
+        "purpose": "管理整页外壳环境影。"
+      },
+      {
+        "name": "filter-popover",
+        "value": "0 12px 36px #1a4a3026",
+        "purpose": "更多筛选覆盖层。"
+      },
+      {
+        "name": "row-menu",
+        "value": "0 8px 28px #214b3026",
+        "purpose": "活动行菜单覆盖层。"
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 80px #153d3538",
+        "purpose": "dialog; backdrop #193d3538, blur 5px; pane blur 22px"
+      },
+      {
+        "name": "glass-highlight",
+        "value": "inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66",
+        "purpose": "Glass edge reflection"
+      },
+      {
+        "name": "glass-panel",
+        "value": "var(--glass-highlight), 0 8px 22px #215f4e0a",
+        "purpose": "Light panel depth"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "CSS 主缓动，来自 --ease。"
+      },
+      {
+        "name": "control-feedback",
+        "value": "150ms",
+        "purpose": "按钮、输入与轻反馈。"
+      },
+      {
+        "name": "sidebar",
+        "value": "250ms var(--ease)",
+        "purpose": "侧栏宽度与手机导航展开收起。"
+      },
+      {
+        "name": "nav-indicator",
+        "value": "220ms var(--ease)",
+        "purpose": "选中导航沿导航顺序移动。"
+      },
+      {
+        "name": "list-switch",
+        "value": "210ms cubic-bezier(.2,.75,.25,1)",
+        "purpose": "真实列表切换 20px；桌面纵向，手机横向。"
+      },
+      {
+        "name": "dialog-enter",
+        "value": "170ms var(--ease)",
+        "purpose": "弹窗进入。"
+      },
+      {
+        "name": "editor-exit",
+        "value": "110ms ease-in",
+        "purpose": "编辑弹窗关闭，可被快速重开打断。"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "CSS 取消动画与过渡，脚本跳过对应动画。"
+      },
+      {
+        "name": "glass-pointer",
+        "value": "160ms ease-out",
+        "purpose": "148px 鼠标局部透亮光圈；只在玻璃边框跟随。"
+      },
+      {
+        "name": "surface-hover",
+        "value": "180ms var(--ease)",
+        "purpose": "固定感应区内的 2–4px 轻微上浮；输入聚焦、菜单展开时保持锚点。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1180px"
+      },
+      {
+        "name": "list-reflow",
+        "value": "1000px"
+      },
+      {
+        "name": "mobile-navigation",
+        "value": "800px"
+      },
+      {
+        "name": "narrow-mobile",
+        "value": "480px"
+      }
+    ],
+    "materials": {
+      "tokens": {
+        "canvas": "radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1",
+        "teal-gradient": "radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477)",
+        "action-gradient": "linear-gradient(135deg, #197b71, #0e6862)",
+        "action-hover": "linear-gradient(135deg, #136d64, #095b55)",
+        "workspace-edge": "#f3f9f6",
+        "workspace-glass": "radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0)",
+        "glass-panel": "linear-gradient(125deg, #fffffff0, #fafffcb8)",
+        "glass-overlay": "linear-gradient(125deg, #fffffffa, #f1f9f4f0)",
+        "glass-field": "linear-gradient(130deg, #fffffffa, #f9fffcdb)",
+        "glass-line": "#b0cabea6",
+        "glass-highlight": "inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66",
+        "glass-shadow": "var(--glass-highlight), 0 8px 22px #215f4e0a",
+        "glass-blur": "blur(16px) saturate(115%)",
+        "rail-liquid": "radial-gradient(ellipse 95% 38% at -42% 16%, #ceffe88c, transparent 78%), radial-gradient(ellipse 78% 35% at 130% 60%, #d8fff078, transparent 76%), linear-gradient(118deg, #ffffff1a, transparent 30%, #ffffff05 55%, #ffffff24), linear-gradient(165deg, #0c5a59ed, #1b7067e6 42%, #105f5be8 72%, #267768e6)"
+      },
+      "description": "管理端将液态玻璃集中于左侧栏和整页外框：`--rail-liquid` 使用青绿透明渐变、两侧弧形透光与轻微斜向反光，外框有完整高光边缘和 22px 背景模糊。侧栏装饰层随展开宽度变化，手机覆盖横向导航外壳，不接管点击或键盘焦点。右侧主内容面恢复纯白，选中导航同为纯白以保持连续连接。\n\n右侧三项指标恢复浅金 `#f7e6a5` 与薄荷 `#f0f7f3` 实色；最近活动恢复 `#e6f4ee`，分布和列表恢复白色完整细边框，不使用玻璃高光、透明渐变或面板阴影。表头恢复实色 `#f5f9f6`。登录、公开报名/签到和浮层继续共用上一轮磨砂材质；对话框为 22px 模糊，遮罩为 5px。没有持续移动的渐变或模糊动画。\n\n### Shadow Vocabulary\n- **玻璃边缘**（`inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66`）：控件和面板共享的高光。\n- **面板轻影**（`0 8px 22px #215f4e0a`）：仅保留于公开报名/签到等磨砂卡片，首页右侧指标、数据面和最近活动不用此阴影。\n- **外壳环境影**（`0 16px 44px #27564a12`）：管理外框，配顶部内高光和连续白色细边。\n- **筛选浮层影**（`0 12px 36px #1a4a3026`）：更多筛选展开层。\n- **行菜单影**（`0 8px 28px #214b3026`）：活动行的附加操作。\n- **模态影**（`0 24px 80px #153d3538`）：原生 dialog；背后遮罩为 `#193d3538`，模糊 5px。\n\n导航选中块的两处白色阴影仅用于切出与工作区相连的内凹角，它是几何连接关系，不是卡片抬升效果。\n\n**The Overlay Depth Rule.** 常规信息面保持轻薄；浮层增加不透明度和环境阴影。正文、输入框与表格始终清晰，不让后方内容穿透文字；不支持背景模糊或用户偏好减少透明度时使用实色回退。",
+      "fallback": {
+        "unsupportedBlur": "#f3f9f6 / #f9fcfa",
+        "reducedTransparency": true
+      },
+      "dashboardScope": {
+        "liquidGlass": [
+          "sidebar",
+          "outer frame"
+        ],
+        "solid": [
+          "workspace",
+          "metrics",
+          "distribution",
+          "upcoming activity",
+          "activity list"
+        ]
+      }
+    },
+    "dashboard": {
+      "metricBackground": "#f0f7f3",
+      "upcomingBackground": "#fbf2d8",
+      "upcomingHover": "#f6e8be",
+      "upcomingScope": "All authorized published future activities, independent of quick filters and text search",
+      "defaultWorkspaceTab": "overview",
+      "scrolling": {
+        "shellHeight": "calc(100dvh - 2 * var(--shell-gutter))",
+        "desktopGutterPx": 12,
+        "mobileGutterPx": 8,
+        "stationary": [
+          "green frame",
+          "navigation",
+          "topbar"
+        ],
+        "scrollport": ".admin-content",
+        "mobileLayout": "auto branding/nav row + minmax(0,1fr) white pane",
+        "disclosures": "scrollport-relative placement, bounded popup height, update on scroll/resize",
+        "login": "normal page scrolling; body lock only with visible dashboard"
+      },
+      "promotionSharing": {
+        "entry": "workspace toolbar and activity more menu",
+        "eligibility": "previously published activity, verified by server owner authorization",
+        "target": "public activity publicity page",
+        "actions": [
+          "scan QR",
+          "copy URL",
+          "download QR PNG",
+          "preview publicity page"
+        ],
+        "states": [
+          "loading",
+          "ready",
+          "error with retry"
+        ],
+        "lifecycle": "clear on close/logout and ignore stale or superseded replies"
+      }
+    },
+    "pointerFeedback": {
+      "glass": {
+        "diameter": 148,
+        "fadeMs": 160,
+        "shape": "soft radial transparency around the mouse, clipped to glass rail",
+        "tracking": "one requestAnimationFrame for the latest point, one small transformed layer",
+        "reset": [
+          "content entry",
+          "pointer leave",
+          "scroll",
+          "window blur",
+          "logout",
+          "sidebar toggle",
+          "preference change"
+        ]
+      },
+      "surfaces": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(.22,1,.36,1)",
+        "metricLiftPx": 3,
+        "filterLiftPx": 2,
+        "activityRowContentLiftPx": 2,
+        "distributionBarLiftPx": 4,
+        "distributionLabelLiftPx": 1,
+        "hitRegions": "stationary; visuals move independently",
+        "guards": "focused fields and open menus keep their anchors"
+      },
+      "preferences": {
+        "reducedMotion": "color feedback only; no spotlight or hover displacement",
+        "reducedTransparency": "no spotlight",
+        "coarsePointer": "no spotlight or hover displacement"
+      }
+    },
+    "readability": {
+      "controlsPx": 14,
+      "controlMinHeightPx": 44,
+      "metadataPx": 13,
+      "dateTimePx": {
+        "desktop": 14,
+        "mobile": 13
+      },
+      "metricLabelPx": {
+        "desktop": 14,
+        "mobile": 13
+      },
+      "calendarTicketPx": [
+        50,
+        70
+      ],
+      "preserved": "font family, h1 and metric numerals, color and motion system"
+    }
+  },
+  "components": [
+    {
+      "name": "主按钮",
+      "kind": "button",
+      "description": "主要保存与创建动作；禁用状态不位移。",
+      "html": "<button class=\"ds-primary\" type=\"button\">保存草稿</button>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--control-radius,9px);font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer;text-decoration:none;transition:background 150ms,border-color 150ms,transform 150ms;border:1px solid var(--brand,#10736d);background:var(--brand,#10736d);color:#fff;}.ds-primary:hover{background:var(--brand-dark,#0e655e);border-color:var(--brand-dark,#0e655e);transform:translateY(-1px);}.ds-primary:active{transform:translateY(1px);}.ds-primary:focus-visible{outline:3px solid var(--brand,#10736d);outline-offset:3px;}.ds-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none;}}.ds-primary{border: 1px solid #176e65;color: white;background: var(--action-gradient);box-shadow: inset 0 1px 0 #ffffff38, 0 3px 8px #0f625c14;}.ds-primary:hover{color: white;background: var(--action-hover);border-color: var(--brand-dark);}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "次按钮",
+      "kind": "button",
+      "description": "白底描边的次级动作。",
+      "html": "<button class=\"ds-secondary\" type=\"button\">返回</button>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--control-radius,9px);font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer;text-decoration:none;transition:background 150ms,border-color 150ms,transform 150ms;border:1px solid #ccd5ce;background:#fff;color:#35463c;}.ds-secondary:hover{background:#f2f5f1;border-color:#aabcb0;color:var(--ink,#253c3a);}.ds-secondary:active{transform:translateY(1px);}.ds-secondary:focus-visible{outline:3px solid var(--brand,#10736d);outline-offset:3px;}.ds-secondary:disabled{opacity:.5;cursor:not-allowed;transform:none;}@media(prefers-reduced-motion:reduce){.ds-secondary{transition:none;}}.ds-secondary{border: 1px solid #b9cec3;color: #35463c;background: var(--glass-field);box-shadow: var(--glass-highlight);}.ds-secondary:hover{color: var(--ink);background: #f2f5f1;border-color: #aabcb0;}",
+      "refersTo": "button-secondary"
+    },
+    {
+      "name": "文字按钮",
+      "kind": "button",
+      "description": "重置与刷新等轻操作。",
+      "html": "<button class=\"ds-text\" type=\"button\">重置</button>",
+      "css": ".ds-text{min-height:44px;padding:10px 12px;border:0;background:transparent;color:var(--muted,#5b7068);font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;font-size:14px;line-height:1.4;cursor:pointer;}.ds-text:hover{color:var(--brand,#10736d);background:var(--brand-light,#e4f2ec);}.ds-text:focus-visible{outline:3px solid var(--brand,#10736d);outline-offset:3px;}.ds-text:disabled{opacity:.5;cursor:not-allowed;}",
+      "refersTo": "button-text"
+    },
+    {
+      "name": "活动搜索",
+      "kind": "input",
+      "description": "固定感应区的搜索框；悬停时图标和输入框同时轻移 2px，图标始终位于输入框上层；聚焦时停止位移。",
+      "html": "<div class=\"ds-search\"><label class=\"ds-sr\" for=\"ds-activity-search\">搜索活动</label><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4\"/></svg><input id=\"ds-activity-search\" type=\"search\" placeholder=\"搜索活动名称或地点\" autocomplete=\"off\"></div>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-search{position:relative;max-width:330px;}.ds-search .ds-icon{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:#82958c;pointer-events:none;transition:color 150ms;}.ds-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}.ds-search input{width:100%;min-height:40px;padding:9px 13px 9px 35px;border:1px solid #ccd5ce;border-radius:var(--control-radius,9px);background:#fafcfb;color:var(--ink,#253c3a);font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;font-size:13px;caret-color:var(--brand,#10736d);transition:border-color 150ms,background-color 150ms;}.ds-search input::placeholder{color:#67736b;}.ds-search input:not(:disabled):not([readonly]):not(:focus):hover{border-color:#81a28d;background-color:#f4f8f4;}.ds-search:hover .ds-icon{color:var(--brand,#10736d);}.ds-search input:focus{outline:2px solid #4b8d70;outline-offset:1px;border-color:var(--brand,#10736d);box-shadow:none;}@media(max-width:800px){.ds-search input{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-search input,.ds-search .ds-icon{transition:none;}}.ds-search input{background: var(--glass-field);}.ds-search .ds-icon{z-index:1;}@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.ds-search input,.ds-search .ds-icon{transition:transform 180ms cubic-bezier(.22,1,.36,1),border-color 150ms,background-color 150ms,color 150ms,box-shadow 180ms;}.ds-search:not(:focus-within):hover input{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 4px 10px #275d4812;}.ds-search:not(:focus-within):hover .ds-icon{transform:translateY(calc(-50% - 2px));}}.ds-search input{min-height:44px;font-size:14px;}",
+      "refersTo": "field"
+    },
+    {
+      "name": "连接式侧栏导航",
+      "kind": "nav",
+      "description": "白色选中面连接工作区；选中焦点深青绿，未选中焦点黄色。",
+      "html": "<div class=\"ds-rail\"><nav class=\"ds-nav\" aria-label=\"活动快捷筛选\"><button class=\"ds-nav-item ds-active\" type=\"button\" aria-current=\"page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3 10h18\"/></svg><span>全部活动</span></button><button class=\"ds-nav-item\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3h10l4 4v14H5Z\"/><path d=\"M14 3v5h5M8 13h8M8 17h6\"/></svg><span>草稿箱</span></button></nav></div>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-rail{width:196px;padding:24px 0 24px 13px;border-radius:14px 0 0 14px;background:#208277;font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;}.ds-nav{display:grid;gap:10px;}.ds-nav-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:48px;min-height:44px;padding:12px 15px;border:0;border-radius:14px 0 0 14px;background:transparent;color:#fff;font-family:inherit;font-size:14px;line-height:1.4;text-align:left;cursor:pointer;transition:color 150ms,background-color 150ms;}.ds-nav-item .ds-icon{flex-shrink:0;width:19px;height:19px;}.ds-nav-item:hover{background:#ffffff16;color:#fff;}.ds-nav-item.ds-active{color:#14756c;background:#fff;font-weight:700;}.ds-active:before,.ds-active:after{content:\"\";position:absolute;right:0;width:16px;height:16px;pointer-events:none;}.ds-active:before{top:-16px;border-radius:0 0 16px 0;box-shadow:5px 5px 0 5px #fff;}.ds-active:after{bottom:-16px;border-radius:0 16px 0 0;box-shadow:5px -5px 0 5px #fff;}.ds-nav-item:focus-visible{outline:2px solid #f5da78;outline-offset:-3px;}.ds-nav-item.ds-active:focus-visible{outline-color:#0e655e;}@media(prefers-reduced-motion:reduce){.ds-nav-item{transition:none;}}.ds-rail{background: var(--teal-gradient);box-shadow: inset 0 1px 0 #ffffff73, inset 0 0 0 1px #ffffff40, 0 16px 44px #27564a12;}.ds-nav-item.ds-active{background: var(--workspace-edge);}.ds-active:before{box-shadow: 5px 5px 0 5px var(--workspace-edge);}.ds-active:after{box-shadow: 5px -5px 0 5px var(--workspace-edge);}:root{--rail-liquid:radial-gradient(ellipse 95% 38% at -42% 16%, #ceffe88c, transparent 78%), radial-gradient(ellipse 78% 35% at 130% 60%, #d8fff078, transparent 76%), linear-gradient(118deg, #ffffff1a, transparent 30%, #ffffff05 55%, #ffffff24), linear-gradient(165deg, #0c5a59ed, #1b7067e6 42%, #105f5be8 72%, #267768e6);--workspace-edge:#fff;}.ds-rail{background:var(--rail-liquid);box-shadow:inset 2px 0 3px #ffffff4d,inset -1px 0 2px #c7ffeb26;}.ds-nav-item.ds-active{background:#fff;}",
+      "refersTo": "navigation"
+    },
+    {
+      "name": "报名开放徽标",
+      "kind": "chip",
+      "description": "小圆点、文字与浅底共同标识真实状态。",
+      "html": "<span class=\"ds-badge\">报名开放</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:5px;width:fit-content;padding:4px 6px;border-radius:5px;background:#e4f4ea;color:#32765b;font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;font-size:12px;font-weight:500;line-height:1.5;white-space:nowrap;}.ds-badge:before{content:\"\";width:4px;height:4px;flex:0 0 4px;border-radius:50%;background:currentColor;}",
+      "refersTo": "badge-open"
+    },
+    {
+      "name": "紧凑当前活动摘要",
+      "kind": "card",
+      "description": "首项日光黄摘要；预览保留未加载占位，不填入演示数量。",
+      "html": "<div class=\"ds-metric\"><span class=\"ds-metric-icon\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3 10h18\"/></svg></span><span class=\"ds-metric-title\">当前活动<span class=\"ds-metric-unit\">（数）</span></span><strong>—</strong></div>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-metric{position:relative;max-width:290px;min-height:90px;padding:16px 19px;border-radius:13px;background:#f7e6a5;font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;}.ds-metric-title{display:block;margin-bottom:7px;padding-right:22px;color:#49665a;font-size:13px;font-weight:500;}.ds-metric-unit{color:#526257;font-size:11px;}.ds-metric strong{display:block;color:#24594e;font-size:27px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;}.ds-metric-icon{position:absolute;top:16px;right:17px;color:#8c7738;}.ds-metric .ds-icon{width:19px;height:19px;}@media(max-width:800px){.ds-metric{min-height:92px;padding:13px 10px;border-radius:10px;}.ds-metric-icon,.ds-metric-unit{display:none;}.ds-metric-title{padding:0;font-size:11px;}.ds-metric strong{font-size:25px;}}.ds-metric{border: 1px solid #c1d9ccad;background: linear-gradient(125deg, #f6fff8ed, #dcefe3b8);box-shadow: var(--glass-shadow);}.ds-metric{border-color: #ddc77da6;background: linear-gradient(125deg, #fff6d4f5, #f2d27ab8);}.ds-metric{border:0;background:#f7e6a5;box-shadow:none;}.ds-metric{background:#f0f7f3;}.ds-metric-icon{color:#64998a;}.ds-metric{isolation:isolate;background:transparent;}.ds-metric:before{content:\"\";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#f0f7f3;pointer-events:none;}@media(hover:hover) and (pointer:fine){.ds-metric:hover:before{background:#e6f3eb;}}@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.ds-metric:before,.ds-metric>*{transition:transform 180ms cubic-bezier(.22,1,.36,1),background-color 150ms,box-shadow 180ms;}.ds-metric:hover:before,.ds-metric:hover>*{transform:translateY(-3px);}.ds-metric:hover:before{box-shadow:0 7px 16px #245c4812;}}.ds-metric{min-height:100px;padding:18px 19px;}.ds-metric-title{font-size:14px;}.ds-metric-unit{font-size:12px;}@media(max-width:800px){.ds-metric{min-height:92px;padding:13px 10px;}.ds-metric-title{font-size:13px;}}",
+      "refersTo": "metric-primary"
+    },
+    {
+      "name": "六类活动分布",
+      "kind": "custom",
+      "description": "真实数据按最大值归一到 58px；此预览明确显示全部零值，不代表当前业务数据。",
+      "html": "<div class=\"ds-chart\" aria-label=\"零值组件预览\"><div class=\"ds-group\" role=\"img\" aria-label=\"开放 0 场\"><div class=\"ds-column\" aria-hidden=\"true\"><span class=\"ds-fill ds-phase-open\" style=\"height:0px\"><span class=\"ds-value\">0</span></span></div><span class=\"ds-label\" aria-hidden=\"true\">开放</span></div><div class=\"ds-group\" role=\"img\" aria-label=\"待发布 0 场\"><div class=\"ds-column\" aria-hidden=\"true\"><span class=\"ds-fill ds-phase-draft\" style=\"height:0px\"><span class=\"ds-value\">0</span></span></div><span class=\"ds-label\" aria-hidden=\"true\">待发布</span></div><div class=\"ds-group\" role=\"img\" aria-label=\"截止 0 场\"><div class=\"ds-column\" aria-hidden=\"true\"><span class=\"ds-fill ds-phase-closed\" style=\"height:0px\"><span class=\"ds-value\">0</span></span></div><span class=\"ds-label\" aria-hidden=\"true\">截止</span></div><div class=\"ds-group\" role=\"img\" aria-label=\"进行中 0 场\"><div class=\"ds-column\" aria-hidden=\"true\"><span class=\"ds-fill ds-phase-ongoing\" style=\"height:0px\"><span class=\"ds-value\">0</span></span></div><span class=\"ds-label\" aria-hidden=\"true\">进行中</span></div><div class=\"ds-group\" role=\"img\" aria-label=\"结束 0 场\"><div class=\"ds-column\" aria-hidden=\"true\"><span class=\"ds-fill ds-phase-ended\" style=\"height:0px\"><span class=\"ds-value\">0</span></span></div><span class=\"ds-label\" aria-hidden=\"true\">结束</span></div><div class=\"ds-group\" role=\"img\" aria-label=\"取消 0 场\"><div class=\"ds-column\" aria-hidden=\"true\"><span class=\"ds-fill ds-phase-cancelled\" style=\"height:0px\"><span class=\"ds-value\">0</span></span></div><span class=\"ds-label\" aria-hidden=\"true\">取消</span></div></div>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding:8px 4px 0;font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;}.ds-group{min-width:0;text-align:center;}.ds-column{display:flex;justify-content:center;align-items:flex-end;height:78px;border-bottom:1px solid #e9f0ec;}.ds-fill{position:relative;display:block;width:min(28px,65%);max-height:58px;border-radius:5px 5px 0 0;background:#8ccdc1;transition:height 220ms var(--ease,cubic-bezier(.22,1,.36,1));}.ds-value{position:absolute;right:50%;top:-21px;transform:translateX(50%);color:#4c6a60;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums;}.ds-label{display:block;margin-top:8px;color:#60766c;font-size:12px;line-height:1.5;white-space:nowrap;}.ds-phase-open{background:#239e8c;}.ds-phase-draft{background:#e4bc44;}.ds-phase-closed{background:#98d6ca;}.ds-phase-ongoing{background:#58b6a6;}.ds-phase-ended{background:#b7d2ca;}.ds-phase-cancelled{background:#a8b8b1;}@media(max-width:800px){.ds-chart{gap:8px;}.ds-label{font-size:10px;}}@media(prefers-reduced-motion:reduce){.ds-fill{transition:none;}}.ds-fill{background: #8ccdc1;}.ds-fill{background-image:linear-gradient(180deg,#ffffff30,transparent);box-shadow:inset 0 1px 0 #ffffff70;}.ds-fill{background-image:none;box-shadow:none;}@media(hover:hover) and (pointer:fine){.ds-group{border-radius:8px;}.ds-group:hover{background:#f0f7f3;}.ds-group:hover .ds-label{color:#285e4e;}}@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.ds-fill,.ds-label{transition:transform 180ms cubic-bezier(.22,1,.36,1),filter 150ms,color 150ms;}.ds-group:hover .ds-fill{transform:translateY(-4px);filter:brightness(.92) saturate(1.05);}.ds-group:hover .ds-label{transform:translateY(-1px);}}.ds-column{height:86px;}.ds-value,.ds-label{font-size:13px;}@media(max-width:800px){.ds-label{font-size:12px;}}@media(max-width:480px){.ds-chart{gap:2px;padding-inline:0;}}",
+      "refersTo": "activity-distribution"
+    },
+    {
+      "name": "最近开始面板",
+      "kind": "card",
+      "description": "Global upcoming activity shared by all four quick views; opens the overview. Disabled only when no authorized future published activity exists.",
+      "html": "<button class=\"ds-next\" type=\"button\" disabled><span class=\"ds-next-label\">最近开始</span><span class=\"ds-next-arrow\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></span><strong>暂无待开始活动</strong><span class=\"ds-next-title\"></span></button>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-next{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;min-width:0;max-width:360px;padding:19px 22px;border:0;border-radius:14px;background:#e6f4ee;color:#245c50;font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;line-height:1.4;text-align:left;cursor:pointer;transition:background-color 150ms,transform 150ms;}.ds-next:hover:not(:disabled){background:#daeee5;transform:translateY(-2px);}.ds-next:active:not(:disabled){transform:translateY(0);}.ds-next:focus-visible{outline:3px solid var(--brand,#10736d);outline-offset:-4px;}.ds-next:disabled{opacity:1;cursor:default;}.ds-next-label{margin-bottom:auto;padding-right:20px;color:#397461;font-size:13px;font-weight:500;}.ds-next strong{color:#225b4c;font-size:22px;font-weight:700;line-height:1.35;letter-spacing:-.025em;}.ds-next-title{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f7464;font-size:13px;}.ds-next-arrow{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#f5da77;color:#63572a;}.ds-next .ds-icon{width:15px;height:15px;}@media(prefers-reduced-motion:reduce){.ds-next{transition:none;}}.ds-next{border: 1px solid #b5d4c7b3;background: linear-gradient(125deg, #eefbf5eb, #c9e9dcad);box-shadow: var(--glass-shadow);color: #245c50;}.ds-next:hover:not(:disabled){background: linear-gradient(125deg, #e9f9f0, #c5e7d8d9);}.ds-next-label{color: #316553;}.ds-next-title{color: #456957;}.ds-next-arrow{background: linear-gradient(135deg, #fff3be, #f0d16a);box-shadow: var(--glass-highlight);color: #63572a;}.ds-next{border:0;background:#e6f4ee;box-shadow:none;}.ds-next:hover:not(:disabled){background:#daeee5;}.ds-next-arrow{background:#f5da77;box-shadow:none;}.ds-next{background:#fbf2d8;}.ds-next:hover:not(:disabled){background:#f6e8be;}.ds-next:disabled .ds-next-arrow{display:none;}",
+      "refersTo": "next-up"
+    },
+    {
+      "name": "轻轮廓活动列表面",
+      "kind": "card",
+      "description": "白色容器与浅绿表头；预览显示空数据文字。",
+      "html": "<section class=\"ds-panel\" aria-labelledby=\"ds-list-title\"><div class=\"ds-list-head\"><h2 id=\"ds-list-title\">全部活动</h2><span>共 0 场活动</span></div><table class=\"ds-table\"><thead><tr><th>活动</th><th>状态</th></tr></thead><tbody><tr><td colspan=\"2\" class=\"ds-empty\">暂无活动</td></tr></tbody></table></section>",
+      "css": ":root{--canvas:radial-gradient(ellipse at 90% 4%, #fff5d9 0, transparent 42%), radial-gradient(ellipse at 5% 90%, #d4eee4 0, transparent 45%), #edf5f1;--teal-gradient:radial-gradient(ellipse at 100% 0, #8ed6bd22, transparent 54%), linear-gradient(155deg, #176f67, #1a786e 58%, #258477);--action-gradient:linear-gradient(135deg, #197b71, #0e6862);--action-hover:linear-gradient(135deg, #136d64, #095b55);--workspace-edge:#f3f9f6;--workspace-glass:radial-gradient(ellipse at 100% 0, #fae8b238, transparent 40%), radial-gradient(ellipse at 80% 95%, #9fdaca24, transparent 48%), linear-gradient(110deg, #f3f9f6 8%, #fbfefbec 65%, #f3faf5e0);--glass-panel:linear-gradient(125deg, #fffffff0, #fafffcb8);--glass-overlay:linear-gradient(125deg, #fffffffa, #f1f9f4f0);--glass-field:linear-gradient(130deg, #fffffffa, #f9fffcdb);--glass-line:#b0cabea6;--glass-highlight:inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66;--glass-shadow:var(--glass-highlight), 0 8px 22px #215f4e0a;--glass-blur:blur(16px) saturate(115%);}.ds-panel{min-width:0;border:1px solid #e4eeea;border-radius:14px;background:#fff;font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;}.ds-list-head{display:flex;align-items:center;gap:10px;padding:17px 19px 13px;}.ds-list-head h2{margin:0;color:var(--ink,#253c3a);font-size:16px;font-weight:600;letter-spacing:-.025em;}.ds-list-head>span{color:var(--muted,#5b7068);font-size:12px;}.ds-table{width:100%;border-collapse:collapse;}.ds-table th{padding:11px 18px;border-block:1px solid #eaf0ed;background:#f5f9f6;color:#5f7567;text-align:left;font-size:12px;font-weight:500;}.ds-table td{padding:13px 18px;border-bottom:1px solid #edf2ef;}.ds-table tr:last-child td{border-bottom:0;}.ds-table tbody tr:hover{background:#fbfdfb;}.ds-table .ds-empty{padding:38px 20px;color:var(--muted,#5b7068);font-size:14px;text-align:center;}.ds-panel{border: 1px solid var(--line);background: var(--glass-panel);box-shadow: var(--glass-shadow);}.ds-table th{background: linear-gradient(160deg, #e9f6efbd, #dcefe3a6);color: #536d5f;}.ds-panel{background:#fff;box-shadow:none;border-color:#e4eeea;}.ds-table th{background:#f5f9f6;border-color:#eaf0ed;}.ds-list-head h2{font-size:18px;}.ds-list-head>span{font-size:13px;}.ds-table th{font-size:14px;}@media(max-width:800px){.ds-list-head h2{font-size:17px;}}",
+      "refersTo": "panel"
+    }
+  ],
+  "narrative": {
+    "northStar": "青绿活动工作台",
+    "overview": "以连续的青绿外壳承托白色工作区，把校园活动的筹备、报名与现场管理放进清晰、紧凑的操作环境。品牌通过外壳、A 标识和导航连接关系表达；主要内容依靠真实活动信息、文字层级和轻分隔线组织。金黄色承担有限的注意力提示，浅薄荷色承接辅助信息。\n\n这是中文管理产品与手机参与页面共用的视觉系统。保留圆角方形内的斜体 A，沿用原生 HTML、CSS、JavaScript 与真实接口。用户提供的两张后台参考图决定空间、配色、密度与导航关系；其中的品牌、人物、插画及业务数据不进入本产品。此次实现由代码和 SVG 图标构成，没有新增生成式位图资产。\n\n管理端将液态玻璃集中于左侧栏和整页外框：`--rail-liquid` 使用青绿透明渐变、两侧弧形透光与轻微斜向反光，外框有完整高光边缘和 22px 背景模糊。侧栏装饰层随展开宽度变化，手机覆盖横向导航外壳，不接管点击或键盘焦点。右侧主内容面恢复纯白，选中导航同为纯白以保持连续连接。",
+    "keyCharacteristics": [
+      "青绿外壳、白色工作区、浅薄荷辅助面。",
+      "紧凑的中文无衬线层级与等宽数位。",
+      "白色选中导航与内容面板连续相接。",
+      "真实状态、明确数量与完整操作反馈。"
+    ],
+    "rules": [
+      {
+        "name": "The Content Color Rule",
+        "body": "颜色只表示空间、操作或真实状态；统计与状态同时保留文字和数量，不能以装饰数据填满界面。",
+        "section": "colors"
+      },
+      {
+        "name": "The Numeral Rule",
+        "body": "活动计数和时间使用无衬线等宽数位；只有需要逐字保存的报名凭证使用 Consolas 等宽字体。",
+        "section": "typography"
+      },
+      {
+        "name": "The Overlay Depth Rule",
+        "body": "常规信息面保持轻薄；浮层增加不透明度和环境阴影。正文、输入框与表格始终清晰，不让后方内容穿透文字；不支持背景模糊或用户偏好减少透明度时使用实色回退。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 保留青绿外壳、白色工作区与 A 圆角方形标识的身份关系。",
+      "**Do** 使用当前筛选和搜索后的真实数据同步摘要、六类分布与最近活动。",
+      "**Do** 保留中文业务名称、完整北京时间、可读数量和键盘焦点。",
+      "**Do** 根据任务密度使用轻轮廓、浅色面和适度留白，并让弹窗及名单独立滚动。",
+      "**Do** 保留加载、错误、空数据、禁用、权限差异与减少动态效果行为。"
+    ],
+    "donts": [
+      "**Don't** 恢复已替换的灰色侧栏、等大四指标布局或浮雕卡片规则。",
+      "**Don't** 引入参考图中的酒店、航班、人物、品牌、插画或虚构业务数据。",
+      "**Don't** 用颜色或柱高独自承载状态，不要隐藏零值数量或完整起止日期。",
+      "**Don't** 为视觉效果模拟业务成功、改写权限与活动状态，或裁切名单及操作菜单。",
+      "**Don't** 将当前页面编排强制复制到其他任务页面，或把本地字体声明误当成已应用的衬线标题。"
+    ]
+  }
+}
