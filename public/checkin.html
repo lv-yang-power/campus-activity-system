@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>活动签到 · 校园活动</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/refresh.css">
 </head>
 <body class="public-body">
   <header class="public-header">
     <a class="brand" href="/"><span class="brand-mark">A</span><span>校园活动</span></a>
-    <span class="public-header-note">现场签到</span>
+
   </header>
   <main class="checkin-main">
     <p id="checkin-loading" class="public-message" role="status">正在读取签到信息…</p>
@@ -20,7 +20,7 @@
       <button id="checkin-retry" class="secondary" type="button">重新加载</button>
     </section>
     <article id="checkin-card" class="checkin-card" hidden>
-      <p class="eyebrow">CHECK IN</p>
+
       <h1 id="checkin-title"></h1>
       <p id="checkin-status" class="registration-status" role="status"></p>
       <dl class="checkin-details">
@@ -40,7 +40,6 @@
       <a id="checkin-back" class="secondary" href="/">返回活动页面</a>
     </article>
   </main>
-  <footer class="public-footer">校园活动签到 <span>CAMPUS ACTIVITY SYSTEM</span></footer>
   <script src="/checkin.js" defer></script>
 </body>
 </html>

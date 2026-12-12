@@ -7,9 +7,10 @@ const { registrationRoutes } = require('./registrations');
 const { checkinRoutes } = require('./checkins');
 const { attachmentRoutes } = require('./attachments');
 
-function createApp(pool, { production = false, publicBaseUrl = '', attachmentRoot } = {}) {
+function createApp(pool, { production = false, publicBaseUrl = '', attachmentRoot, trustLoopbackProxy = false } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', trustLoopbackProxy ? 'loopback' : false);
   app.use(express.json({ limit: '64kb' }));
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -54,6 +55,7 @@ function createApp(pool, { production = false, publicBaseUrl = '', attachmentRoo
   app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
   app.get('/activities/:activityId', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'activity.html')));
   app.get('/activities/:activityId/checkin', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'checkin.html')));
+  app.get('/admin/activities/:activityId/checkin', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'attendance.html')));
   app.get('*', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 
   app.use((error, _req, res, next) => {

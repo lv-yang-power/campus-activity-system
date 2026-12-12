@@ -13,6 +13,8 @@ async function request(path, signal) {
 function safeLink(value) { try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; } }
 function dateLabel(value) { return value.slice(0, 16).replace('T', ' '); }
 function updateRegistration(data) {
+  $('mobile-registration-bar').hidden = !data.open;
+  $('mobile-registration-status').textContent = `剩余 ${data.remaining} 个名额`;
   $('public-phase').textContent = labels[data.phase] || '报名已关闭'; $('public-phase').className = `badge badge-${data.phase}`;
   $('registration-status').textContent = data.open ? '报名开放中，期待你的加入。' : data.reason || '报名已关闭';
   $('public-capacity').textContent = `已报名 ${activity.registration_count} 人 / 共 ${activity.capacity} 个名额 · 剩余 ${data.remaining} 个`;
@@ -41,6 +43,12 @@ async function loadActivity() {
     if (version !== requestVersion) return;
     activity = latest;
     document.title = `${activity.title} · 校园活动`; $('public-title').textContent = activity.title; $('public-type').textContent = activity.type_name;
+    const startDate = new Date(activity.starts_at.replace(' ', 'T') + '+08:00');
+    const dateParts = Object.fromEntries(new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'numeric', day: '2-digit', weekday: 'short' }).formatToParts(startDate).map(({ type, value }) => [type, value]));
+    const months = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+    $('public-date-month').textContent = months[Number(dateParts.month) - 1];
+    $('public-date-day').textContent = dateParts.day;
+    $('public-date-week').textContent = dateParts.weekday;
     $('public-schedule').textContent = `${dateLabel(activity.starts_at)} · ${activity.location}`; $('public-description').textContent = activity.description;
     $('public-details').replaceChildren();
     for (const [name, value] of [['活动开始', dateLabel(activity.starts_at)], ['活动结束', dateLabel(activity.ends_at)], ['报名截止', dateLabel(activity.registration_deadline)], ['活动地点', activity.location], ['发布时间', dateLabel(activity.published_at)]]) {
@@ -64,7 +72,7 @@ async function loadActivity() {
     if (version !== requestVersion) return;
     $('public-loading').hidden = true;
     if (activity) {
-      $('registration-entry').hidden = true; $('registration-form').hidden = true; $('refresh-warning').hidden = false;
+      $('mobile-registration-bar').hidden = true; $('registration-entry').hidden = true; $('registration-form').hidden = true; $('refresh-warning').hidden = false;
       window.dispatchEvent(new CustomEvent('campus:registration-status', { detail: { activity_id: activity.id, open: false, reason: '活动状态暂时无法确认' } }));
       $('public-activity').hidden = true;
     }

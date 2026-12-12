@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>签到管理 · 校园活动</title><link rel="stylesheet" href="/refresh.css">
+</head>
+<body class="public-body">
+  <header class="public-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>校园活动</span></a><a class="secondary" href="/">返回管理端</a></header>
+  <main class="attendance-main">
+    <p id="attendance-loading" class="public-message" role="status">正在加载签到管理…</p>
+    <section id="attendance-error" class="public-message" role="alert" hidden><h1>暂时无法打开签到管理</h1><p id="attendance-error-text"></p><a class="secondary" href="/">返回管理端登录</a><button id="attendance-retry" class="secondary" type="button">重新加载</button></section>
+    <div id="attendance-app" hidden>
+      <div class="attendance-heading"><div><h1 id="attendance-title">签到管理</h1><p id="attendance-subtitle" class="muted"></p></div><span id="attendance-gate" class="badge"></span></div>
+      <div id="attendance-tabs" class="attendance-tabs" role="tablist" aria-label="签到管理方式">
+        <button id="attendance-tab-code" type="button" role="tab" aria-controls="attendance-code-panel" aria-selected="true" data-view="code">签到码</button>
+        <button id="attendance-tab-roster" type="button" role="tab" aria-controls="attendance-roster-panel" aria-selected="false" tabindex="-1" data-view="roster">名单签到</button>
+      </div>
+      <section id="attendance-code-panel" role="tabpanel" aria-labelledby="attendance-tab-code" class="attendance-code-grid">
+        <div class="attendance-code-card">
+          <h2>扫描二维码签到</h2><p class="muted">参与者用手机扫码，填写报名手机号和报名凭证。</p>
+          <div class="attendance-code-image"><img id="attendance-qr" width="320" height="320" alt="参与者签到二维码"></div>
+          <p id="attendance-countdown" class="muted" role="status"></p>
+          <p id="attendance-qr-error" class="error" role="alert" hidden></p>
+          <div class="attendance-code-actions"><button id="attendance-refresh-code" class="secondary" type="button">刷新签到码</button><a id="attendance-download" class="secondary" download="checkin-qr.png">保存二维码</a></div>
+          <label for="attendance-url">参与者签到链接</label><input id="attendance-url" readonly>
+          <div class="attendance-code-actions"><button id="attendance-copy" class="text-button" type="button">复制链接</button><a id="attendance-participant" class="text-button" target="_blank" rel="noopener">预览参与者页面</a></div>
+          <p id="attendance-network" class="hint"></p>
+        </div>
+        <section class="attendance-settings"><h2>签到设置</h2>
+          <p id="attendance-time" class="muted"></p>
+          <form id="attendance-settings-form">
+            <div><label for="attendance-start">签到开始时间</label><input id="attendance-start" name="checkin_starts_at" type="datetime-local" required></div>
+            <div><label for="attendance-end">签到结束时间</label><input id="attendance-end" name="checkin_ends_at" type="datetime-local" required></div>
+            <div><label for="attendance-mode">签到码模式</label><select id="attendance-mode" name="mode"><option value="static">静态签到码</option><option value="dynamic">30 秒动态签到码</option></select></div>
+            <p class="hint">动态码每 30 秒更新，参与者需要扫描现场的有效二维码。签到结束时间不能晚于活动结束时间。</p>
+            <p id="attendance-settings-error" class="error" role="alert" hidden></p>
+            <button id="attendance-save" class="primary" type="submit">保存设置</button>
+          </form>
+        </section>
+      </section>
+      <section id="attendance-roster-panel" role="tabpanel" aria-labelledby="attendance-tab-roster" hidden>
+        <div class="attendance-roster-head"><div><h2 id="attendance-roster-title" tabindex="-1">参与者名单</h2><p id="attendance-summary" class="muted" aria-live="polite"></p></div><button id="attendance-refresh-roster" class="secondary" type="button">刷新名单</button></div>
+        <p class="hint">仅显示有效报名者。迟到计入到场，缺勤不计入；可撤销误标。有效时段内扫码到场会更新缺勤标记。</p>
+        <p id="attendance-unavailable" class="error" hidden>活动尚未发布、已撤回或已取消，暂不能操作出勤。</p>
+        <form id="attendance-filter" class="attendance-filter">
+          <div><label for="attendance-keyword">搜索参与者</label><input id="attendance-keyword" type="search" maxlength="50" placeholder="姓名 / 手机号 / 学号 / 学院"></div>
+          <div><label for="attendance-filter-status">出勤状态</label><select id="attendance-filter-status"><option value="all">全部参与者</option><option value="pending">未标记</option><option value="present">已签到</option><option value="late">迟到</option><option value="absent">缺勤</option></select></div>
+          <button class="secondary" type="submit">搜索</button>
+        </form>
+        <p id="attendance-roster-loading" class="muted" role="status" hidden>正在加载名单…</p>
+        <p id="attendance-roster-error" class="error" role="alert" hidden></p>
+        <p id="attendance-notice" class="success" role="status" hidden></p>
+        <div class="attendance-table-frame"><table class="attendance-table"><thead><tr><th scope="col">参与者</th><th scope="col">联系信息</th><th scope="col">出勤状态</th><th scope="col">签到时间</th><th scope="col">操作</th></tr></thead><tbody id="attendance-body"></tbody></table></div>
+        <p id="attendance-empty" class="attendance-empty muted" hidden>没有匹配的参与者。</p>
+      </section>
+    </div>
+  </main>
+  <script src="/attendance.js" defer></script>
+</body>
+</html>

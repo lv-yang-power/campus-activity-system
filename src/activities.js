@@ -2,6 +2,7 @@ const express = require('express');
 const QRCode = require('qrcode');
 const { requireAuth, requireRole, requireActivityOwner } = require('./auth');
 const { asyncRoute, ok } = require('./http');
+const { publicOrigin } = require('./public-origin');
 
 const statuses = ['draft', 'published', 'withdrawn', 'cancelled'];
 const phases = ['draft', 'withdrawn', 'cancelled', 'registration_open', 'registration_closed', 'ongoing', 'ended'];
@@ -114,10 +115,6 @@ async function findPublicActivity(db, id) {
     throw problem(404, 'ACTIVITY_NOT_FOUND', '活动不存在或尚未发布');
   }
   return activity;
-}
-
-function publicOrigin(req, configured) {
-  return configured || `${req.protocol}://${req.get('host')}`;
 }
 
 function activityRoutes(pool, { publicBaseUrl = '' } = {}) {

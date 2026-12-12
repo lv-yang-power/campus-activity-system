@@ -131,7 +131,7 @@ test('真实 MySQL：第四增量扫码签到验收', { skip: process.env.MYSQL_
       assert.match(admin.data.checkin_url, /[?&]token=/);
 
       assert.equal((await request('POST', `/api/public/activities/${activity}/checkins`, {
-        phone: '13800000001', credential, token: admin.data.dynamic_token.slice(0, -1) + 'x',
+        phone: '13800000001', credential, token: admin.data.dynamic_token.slice(0, -1) + (admin.data.dynamic_token.endsWith('x') ? 'y' : 'x'),
       })).code, 'INVALID_CHECKIN_TOKEN');
 
       const expired = createDynamicToken(activity, tokenPeriod() - 2);
@@ -143,6 +143,65 @@ test('真实 MySQL：第四增量扫码签到验收', { skip: process.env.MYSQL_
         phone: '13800000001', credential, token: admin.data.dynamic_token,
       });
       assert.equal(checked.status, 201, checked.message);
+    });
+
+    await t.test('名单签到支持迟到、缺勤、撤销、筛选和统计导出，扫码仍幂等', async () => {
+      const activity = await makeActivity();
+      const credential = await register(activity, '13900001001');
+      await register(activity, '13900001002');
+      const roster = await request('GET', `/api/admin/activities/${activity}/registrations?status=active`, undefined, 1);
+      const first = roster.data.items.find((item) => item.phone === '13900001001');
+      const second = roster.data.items.find((item) => item.phone === '13900001002');
+      const mark = (id, status) => request('PUT', `/api/admin/activities/${activity}/registrations/${id}/attendance`, { status }, 1);
+      assert.equal((await mark(first.id, 'late')).status, 200);
+      const repeat = await mark(first.id, 'present');
+      assert.ok(repeat.data.checked_in_at);
+      const late = await mark(first.id, 'late');
+      assert.equal(late.data.checked_in_at, repeat.data.checked_in_at, '更正状态保留首次到场时间');
+      await mark(second.id, 'absent');
+      const list = await request('GET', `/api/admin/activities/${activity}/registrations?status=active&attendance=late`, undefined, 1);
+      assert.deepEqual(list.data.items.map((item) => item.id), [first.id]);
+      assert.equal(list.data.summary.checked_in, 1);
+      assert.equal(list.data.summary.late, 1);
+      assert.equal(list.data.summary.absent, 1);
+      assert.equal(list.data.summary.pending, 0);
+      const csv = await fetch(`${origin}/api/admin/activities/${activity}/registrations/export`, { headers: { Cookie: `campus_session=${tokens[1]}` } });
+      const text = await csv.text();
+      assert.match(text, /"迟到"/); assert.match(text, /"缺勤"/);
+      const scan = await request('POST', `/api/public/activities/${activity}/checkins`, { phone: '13900001001', credential });
+      assert.equal(scan.data.already_checked_in, true);
+      assert.equal(scan.data.attendance_status, 'late');
+      assert.equal(scan.data.checked_in_at, late.data.checked_in_at);
+      await mark(first.id, 'absent');
+      const arrived = await request('POST', `/api/public/activities/${activity}/checkins`, { phone: '13900001001', credential });
+      assert.equal(arrived.status, 201);
+      assert.equal(arrived.data.attendance_status, 'present');
+      await mark(first.id, 'pending');
+      const [[count]] = await pool.execute('SELECT COUNT(*) AS total FROM checkins WHERE registration_id = ?', [first.id]);
+      assert.equal(count.total, 0);
+      assert.equal((await mark(first.id, 'invalid')).status, 400);
+      assert.equal((await request('GET', `/api/admin/activities/${activity}/registrations?attendance=invalid`, undefined, 1)).status, 400);
+    });
+
+    await t.test('手动出勤不允许越权、错配、已取消报名和未发布活动', async () => {
+      const activity = await makeActivity();
+      const credential = await register(activity);
+      const [rows] = await pool.execute('SELECT id FROM registrations WHERE activity_id = ?', [activity]);
+      const route = `/api/admin/activities/${activity}/registrations/${rows[0].id}/attendance`;
+      assert.equal((await request('PUT', route, { status: 'present' })).status, 401);
+      assert.equal((await request('PUT', route, { status: 'present' }, 2)).status, 404);
+      assert.equal((await request('PUT', route, { status: 'late' }, 3)).status, 200);
+      const other = await makeActivity();
+      assert.equal((await request('PUT', `/api/admin/activities/${other}/registrations/${rows[0].id}/attendance`, { status: 'present' }, 1)).status, 404);
+      await request('POST', `/api/public/activities/${activity}/registrations/cancel`, { credential });
+      assert.equal((await request('PUT', route, { status: 'present' }, 1)).status, 409);
+      const summary = await request('GET', `/api/admin/activities/${activity}/registrations`, undefined, 1);
+      assert.equal(summary.data.summary.checked_in, 0);
+      assert.equal(summary.data.summary.late, 0);
+      await pool.execute("UPDATE activities SET status = 'draft' WHERE id = ?", [activity]);
+      assert.equal((await request('PUT', route, { status: 'absent' }, 1)).status, 409);
+      const [[log]] = await pool.execute("SELECT COUNT(*) AS total FROM audit_logs WHERE action = 'attendance.late' AND target_id = ? AND actor_user_id = 3", [rows[0].id]);
+      assert.equal(log.total, 1);
     });
 
     await t.test('管理员签到设置受登录与活动归属保护，并写入审计日志', async () => {

@@ -208,7 +208,7 @@ test('真实 MySQL：第三增量公开报名与报名名单验收', { skip: pro
       const all = await request('GET', `/api/admin/activities/${roster}/registrations`, undefined, 1);
       assert.equal(all.status, 200, all.message);
       assert.equal(all.data.total, 3);
-      assert.deepEqual(all.data.summary, { active: 2, cancelled: 1, checked_in: 0, checked_out: 2, capacity: 5, remaining: 3 });
+      assert.deepEqual(all.data.summary, { active: 2, cancelled: 1, checked_in: 0, checked_out: 2, present: 0, late: 0, absent: 0, pending: 2, capacity: 5, remaining: 3 });
       assert.equal(all.data.activity.capacity, 5);
 
       const active = await request('GET', `/api/admin/activities/${roster}/registrations?status=active`, undefined, 1);
@@ -244,7 +244,7 @@ test('真实 MySQL：第三增量公开报名与报名名单验收', { skip: pro
         await pool.execute('INSERT INTO checkins (activity_id, registration_id, checked_in_at) VALUES (?, ?, ?)', [roster, created.data.registration.id, after(0)]);
       }
       await request('POST', `/api/public/activities/${roster}/registrations/cancel`, { credential: cancelled.data.credential });
-      const expectedSummary = { active: 2, cancelled: 1, checked_in: 1, checked_out: 1, capacity: 5, remaining: 3 };
+      const expectedSummary = { active: 2, cancelled: 1, checked_in: 1, checked_out: 1, present: 1, late: 0, absent: 0, pending: 1, capacity: 5, remaining: 3 };
       const defaultList = await request('GET', `/api/admin/activities/${roster}/registrations`, undefined, 1);
       assert.equal(defaultList.data.total, 3, '原名单默认全部保持兼容');
       assert.deepEqual(defaultList.data.summary, expectedSummary);
@@ -339,7 +339,7 @@ test('真实 MySQL：第三增量公开报名与报名名单验收', { skip: pro
 
     await t.test('零报名及全部取消统计为零有效，CSV仍包含完整表头', async () => {
       const empty = await makeActivity({ capacity: 7 });
-      const expected = { active: 0, cancelled: 0, checked_in: 0, checked_out: 0, capacity: 7, remaining: 7 };
+      const expected = { active: 0, cancelled: 0, checked_in: 0, checked_out: 0, present: 0, late: 0, absent: 0, pending: 0, capacity: 7, remaining: 7 };
       const list = await request('GET', `/api/admin/activities/${empty}/registrations`, undefined, 1);
       assert.deepEqual(list.data.summary, expected);
       assert.equal(list.data.total, 0);

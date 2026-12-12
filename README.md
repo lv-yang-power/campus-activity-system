@@ -103,6 +103,26 @@ MySQL 账号 DB_USER / DB_PASSWORD 用于连接数据库，和网页登录账号
 
 留空时使用浏览器打开管理端的地址。localhost / 127.0.0.1 仅指向扫码设备自身，不能用作跨设备宣传地址；管理端会提示本机链接不可供手机访问。配置地址后重启服务，再获取二维码。生产环境填写真实的 HTTPS 域名。
 
+### 扫码分享宣传页
+
+已发布的活动打开 **管理 → 扫码分享宣传页**，也可以从活动列表的“更多操作”进入。弹窗展示活动名称和宣传页二维码，支持复制链接、保存二维码 PNG 与预览宣传页；手机扫码可直接查看活动详情，并在报名开放时填写报名表，无需登录。
+
+分享码使用当前站点的手机访问地址；公网模式启动时自动使用本次 HTTPS 隧道地址。临时域名重启后请重新生成分享码。草稿需先发布，生成失败时可在弹窗重试；宣传页继续遵守活动撤回、取消及报名截止规则。
+
+### 公网穿透：手机使用流量扫码
+
+完成数据库初始化后，先关闭原来的 `npm start`，再执行：
+
+    npm run start:public
+
+Windows 也可以双击项目根目录的 **启动手机扫码.cmd**。首次从 Cloudflare 官方 GitHub 发布下载 `cloudflared`，核对官方 SHA-256 后缓存到 `.bin/`；这个目录已忽略，不提交程序文件。如果已有安装，可在 `.env` 设置 `CLOUDFLARED_PATH` 为程序完整路径。
+
+命令自动启动项目和 Cloudflare Quick Tunnel，电脑继续打开 <http://localhost:3000> 管理活动。终端会显示本次 `https://…trycloudflare.com` 地址，并通过进程环境自动传给二维码生成接口，无需改 `.env` 或手动复制 IP。重新打开或刷新活动的签到码/报名码，手机即可通过 Wi-Fi 或流量扫码访问。
+
+公网入口仅转发公开活动、报名、签到和受控附件下载；登录、管理后台、参与者名单与管理接口保留在本地。签到仍检查活动状态、签到时段、有效报名凭证和动态令牌，网穿不放宽签到规则。
+
+保持命令窗口运行，按 **Ctrl+C** 同时关闭隧道和项目。每次启动临时域名都会变化，旧二维码随旧隧道关闭而失效，必须刷新二维码。此方式不要求 Cloudflare 账号或域名，适合课程演示和联调；长期固定地址应使用正式部署或命名隧道。参见 [Cloudflare Quick Tunnels 文档](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)。如果当前网络无法连接 Cloudflare，会明确报告失败，不会生成一个假公网地址；可换网络后重试。
+
 ### 自动化验证
 
     npm test
@@ -211,6 +231,20 @@ checked_in / checked_out 直接统计 checkins，第四增量接入后无需改�
 | POST | /api/public/activities/:activityId/checkins | 使用 { phone, credential, token? } 完成签到 |
 
 ## 成员三、五联调约定
+
+### 签到管理页与人工出勤（新增）
+
+先运行 `npm run db:migrate` 应用 `005_attendance.sql`，再启动项目。该迁移为已有签到补充默认 `present` 状态，保留已有时间；新增 `late`、`absent` 与 `scan/manual` 来源，缺勤没有到场时间。
+
+- 管理端“现场签到”中的“签到码与名单签到”打开 `/admin/activities/:id/checkin`。默认展示签到二维码，可切换“名单签到”，按姓名、手机号、学号、学院和出勤状态搜索，逐人点击签到、迟到、缺勤或撤销。只有活动管理员和维护员可读取名单、修改有效报名者的状态，草稿、撤回和取消活动不允许标记。
+- 管理员可补记已发布活动的出勤；迟到计入 `checked_in`，缺勤计入 `absent`，`pending` 表示未标记，`checked_out` 为尚未到场（含缺勤）。已有名单、统计与 CSV 导出显示真实状态；已取消报名不参与出勤统计。
+- 改为签到或迟到时保留已有首次到场时间；缺勤清空到场时间，撤销恢复未标记。有效时段内凭合法报名扫码到场会把缺勤改为签到；再次扫码不会覆盖管理员标记的迟到或首次时间。人工操作写入审计日志。
+- 新接口：`PUT /api/admin/activities/:activityId/registrations/:registrationId/attendance`，请求体为 `{ "status": "present|late|absent|pending" }`。名单和导出接口可增加 `attendance=pending|present|late|absent` 筛选，全活动汇总不受筛选影响。
+- 静态二维码链接带 `?scan=1`，动态二维码带有效令牌，参与者扫码进入个人表单，不展示名单。已登录管理员打开旧的无参数 `/activities/:id/checkin` 会进入签到管理页。
+
+手机不能把 `localhost` 当成电脑地址。`PUBLIC_BASE_URL` 留空且从本机地址生成二维码时，系统会优先选择物理 Wi-Fi 网卡的局域网 IPv4，排除常见虚拟网卡；同一 Wi-Fi 下扫码，也可以让电脑连接手机热点。多网卡、校园网设备隔离或跨网络访问时，请显式配置手机可访问的 `PUBLIC_BASE_URL`；外网/5G 单独访问需要公网部署或已配置的转发地址。不要把临时局域网 IP 写进提交的 `.env.example`。
+
+自动验证：`npm test` 覆盖前端重复操作、失败反馈、筛选竞态、登录失效及地址选择；`npm run test:mysql` 在隔离库验证人工出勤、取消报名、越权、扫码幂等、统计和导出。
 
 ### 报名接入（成员三，已实现）
 

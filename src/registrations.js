@@ -161,7 +161,9 @@ function escapeLike(value) {
 function rosterFilter(query, defaultStatus = 'all') {
   const status = query.status || defaultStatus;
   if (!['all', 'active', 'cancelled'].includes(status)) throw problem(400, 'INVALID_FILTER', '报名状态筛选无效');
-  return { status, keyword: typeof query.keyword === 'string' ? query.keyword.trim().slice(0, 50) : '' };
+  const attendance = query.attendance || 'all';
+  if (!['all', 'pending', 'present', 'late', 'absent'].includes(attendance)) throw problem(400, 'INVALID_FILTER', '出勤状态筛选无效');
+  return { status, attendance, keyword: typeof query.keyword === 'string' ? query.keyword.trim().slice(0, 50) : '' };
 }
 
 async function rosterActivity(db, activityId) {
@@ -173,10 +175,15 @@ async function rosterActivity(db, activityId) {
   return { ...activities[0], capacity: Number(activities[0].capacity) };
 }
 
-async function rosterItems(db, activityId, { status, keyword }) {
+async function rosterItems(db, activityId, { status, keyword, attendance = 'all' }) {
   const where = ['r.activity_id = ?'];
   const values = [activityId];
   if (status !== 'all') { where.push('r.status = ?'); values.push(status); }
+  if (attendance !== 'all') {
+    where.push("r.status = 'active'");
+    if (attendance === 'pending') where.push('c.id IS NULL');
+    else { where.push('c.attendance_status = ?'); values.push(attendance); }
+  }
   if (keyword) {
     where.push('(r.participant_name LIKE ? OR r.phone LIKE ? OR r.student_no LIKE ? OR r.college LIKE ?)');
     const like = `%${escapeLike(keyword)}%`;
@@ -185,14 +192,14 @@ async function rosterItems(db, activityId, { status, keyword }) {
   // Explicit allowlist: credentials (including hashes) must never reach a roster or CSV.
   const [rows] = await db.execute(
     `SELECT r.id, r.participant_name, r.phone, r.student_no, r.college, r.status,
-            r.registered_at, r.cancelled_at, c.checked_in_at
+            r.registered_at, r.cancelled_at, c.checked_in_at, c.attendance_status, c.source AS attendance_source
        FROM registrations r
        LEFT JOIN checkins c ON c.registration_id = r.id
       WHERE ${where.join(' AND ')}
       ORDER BY r.registered_at DESC, r.id DESC`,
     values,
   );
-  return rows.map((row) => ({ ...row, checked_in_at: row.checked_in_at || null }));
+  return rows.map((row) => ({ ...row, checked_in_at: row.checked_in_at || null, attendance_status: row.status !== 'active' ? null : row.attendance_status || 'pending' }));
 }
 
 async function rosterSummary(db, activity) {
@@ -200,7 +207,9 @@ async function rosterSummary(db, activity) {
   const [[summary]] = await db.execute(
     `SELECT COALESCE(SUM(r.status = 'active'), 0) AS active,
             COALESCE(SUM(r.status = 'cancelled'), 0) AS cancelled,
-            COALESCE(SUM(r.status = 'active' AND c.id IS NOT NULL), 0) AS checked_in
+            COALESCE(SUM(r.status = 'active' AND c.attendance_status IN ('present', 'late')), 0) AS checked_in,
+            COALESCE(SUM(r.status = 'active' AND c.attendance_status = 'late'), 0) AS late,
+            COALESCE(SUM(r.status = 'active' AND c.attendance_status = 'absent'), 0) AS absent
        FROM registrations r
        LEFT JOIN checkins c ON c.registration_id = r.id
       WHERE r.activity_id = ?`,
@@ -213,6 +222,10 @@ async function rosterSummary(db, activity) {
     cancelled: Number(summary.cancelled),
     checked_in: checkedIn,
     checked_out: Math.max(0, active - checkedIn),
+    present: checkedIn - Number(summary.late),
+    late: Number(summary.late),
+    absent: Number(summary.absent),
+    pending: Math.max(0, active - checkedIn - Number(summary.absent)),
     capacity: activity.capacity,
     remaining: Math.max(0, activity.capacity - active),
   };
@@ -354,7 +367,7 @@ function registrationRoutes(pool) {
       items.map((row) => [
         row.id, row.participant_name, row.phone, row.student_no, row.college,
         row.status === 'active' ? '有效' : '已取消', row.registered_at, row.cancelled_at,
-        row.status !== 'active' ? '不适用（已取消）' : row.checked_in_at ? '已签到' : '未签到',
+        row.status !== 'active' ? '不适用（已取消）' : { present: '已签到', late: '迟到', absent: '缺勤', pending: '未签到' }[row.attendance_status],
         row.checked_in_at,
       ]),
       { textColumns: [2, 3] },

@@ -5,6 +5,7 @@
   "description": "高校学生活动全流程管理系统 - 第五增量：附件与统计导出",
   "scripts": {
     "start": "node src/server.js",
+    "start:public": "node scripts/start-public.js",
     "dev": "node --watch src/server.js",
     "db:migrate": "node scripts/migrate.js",
     "db:seed-admin": "node scripts/seed-admin.js",

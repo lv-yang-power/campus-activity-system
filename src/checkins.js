@@ -4,6 +4,7 @@ const QRCode = require('qrcode');
 const { requireAuth, requireRole, requireActivityOwner } = require('./auth');
 const { asyncRoute, ok } = require('./http');
 const { toSqlDate, findPublicActivity } = require('./activities');
+const { publicOrigin } = require('./public-origin');
 const {
   credentialKey,
   findActiveRegistrationByCredential,
@@ -106,10 +107,6 @@ function dynamicTokenIsValid(activityId, token, now = Date.now()) {
   return false;
 }
 
-function publicOrigin(req, configured) {
-  return configured || `${req.protocol}://${req.get('host')}`;
-}
-
 async function activityQr(origin, activity, now = Date.now()) {
   const base = `${origin}/activities/${activity.id}/checkin`;
   if (activity.checkin_mode === 'dynamic') {
@@ -124,8 +121,8 @@ async function activityQr(origin, activity, now = Date.now()) {
     };
   }
   return {
-    checkin_url: base,
-    qr_data_url: await QRCode.toDataURL(base, { width: 320, margin: 4, errorCorrectionLevel: 'M' }),
+    checkin_url: `${base}?scan=1`,
+    qr_data_url: await QRCode.toDataURL(`${base}?scan=1`, { width: 320, margin: 4, errorCorrectionLevel: 'M' }),
     dynamic_token: null,
     token_expires_at: null,
   };
@@ -157,6 +154,12 @@ function checkinRoutes(pool, { publicBaseUrl = '' } = {}) {
       checkin_starts_at: activity.checkin_starts_at || activity.starts_at,
       checkin_ends_at: activity.checkin_ends_at || activity.ends_at,
       mode: activity.checkin_mode || 'static',
+      activity_status: activity.status,
+      location: activity.location,
+      starts_at: activity.starts_at,
+      ends_at: activity.ends_at,
+      open: checkinGate(activity).open,
+      reason: checkinGate(activity).reason,
       ...qr,
     });
   }));
@@ -201,8 +204,54 @@ function checkinRoutes(pool, { publicBaseUrl = '' } = {}) {
       checkin_starts_at: updated.checkin_starts_at,
       checkin_ends_at: updated.checkin_ends_at,
       mode: updated.checkin_mode,
+      activity_status: updated.status,
+      location: updated.location,
+      starts_at: updated.starts_at,
+      ends_at: updated.ends_at,
+      open: checkinGate(updated).open,
+      reason: checkinGate(updated).reason,
       ...qr,
     });
+  }));
+
+  admin.put('/activities/:activityId/registrations/:registrationId/attendance', asyncRoute(async (req, res) => {
+    const status = req.body?.status;
+    if (!['present', 'late', 'absent', 'pending'].includes(status)) {
+      throw problem(400, 'INVALID_ATTENDANCE_STATUS', '请选择签到、迟到、缺勤或撤销标记');
+    }
+    const registrationId = Number(req.params.registrationId);
+    if (!Number.isSafeInteger(registrationId) || registrationId < 1) throw problem(400, 'INVALID_REGISTRATION_ID', '报名编号无效');
+    const connection = await pool.getConnection();
+    let result;
+    try {
+      await connection.beginTransaction();
+      const [activities] = await connection.execute('SELECT * FROM activities WHERE id = ? AND deleted_at IS NULL FOR UPDATE', [req.params.activityId]);
+      const activity = activities[0];
+      if (!activity) throw problem(404, 'ACTIVITY_NOT_FOUND', '活动不存在');
+      if (activity.status !== 'published') throw problem(409, 'ATTENDANCE_UNAVAILABLE', '只有已发布活动可以记录出勤');
+      const [registrations] = await connection.execute('SELECT id, status FROM registrations WHERE id = ? AND activity_id = ? FOR UPDATE', [registrationId, activity.id]);
+      if (!registrations[0]) throw problem(404, 'REGISTRATION_NOT_FOUND', '该参与者不在此活动名单中');
+      if (registrations[0].status !== 'active') throw problem(409, 'REGISTRATION_NOT_ACTIVE', '报名已取消，不能记录出勤');
+      const [records] = await connection.execute('SELECT checked_in_at, attendance_status FROM checkins WHERE registration_id = ?', [registrationId]);
+      const checkedInAt = ['present', 'late'].includes(status) ? records[0]?.checked_in_at || nowSql() : null;
+      if (status === 'pending') {
+        await connection.execute('DELETE FROM checkins WHERE registration_id = ? AND activity_id = ?', [registrationId, activity.id]);
+      } else {
+        await connection.execute(
+          `INSERT INTO checkins (activity_id, registration_id, checked_in_at, attendance_status, source)
+           VALUES (?, ?, ?, ?, 'manual')
+           ON DUPLICATE KEY UPDATE checked_in_at = VALUES(checked_in_at), attendance_status = VALUES(attendance_status), source = 'manual'`,
+          [activity.id, registrationId, checkedInAt, status],
+        );
+      }
+      await connection.execute("INSERT INTO audit_logs (actor_user_id, action, target_type, target_id, outcome) VALUES (?, ?, 'registration', ?, 'success')", [req.user.id, `attendance.${status}`, registrationId]);
+      await connection.commit();
+      result = { registration_id: registrationId, attendance_status: status, checked_in_at: checkedInAt };
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally { connection.release(); }
+    ok(res, result);
   }));
 
   publicRoutes.get('/activities/:activityId/checkin-status', asyncRoute(async (req, res) => {
@@ -254,13 +303,14 @@ function checkinRoutes(pool, { publicBaseUrl = '' } = {}) {
       }
 
       const [existing] = await connection.execute(
-        'SELECT id, checked_in_at FROM checkins WHERE registration_id = ? LIMIT 1',
+        'SELECT id, checked_in_at, attendance_status FROM checkins WHERE registration_id = ? LIMIT 1',
         [registration.id],
       );
-      if (existing[0]) {
+      if (existing[0] && existing[0].attendance_status !== 'absent') {
         responseData = {
           already_checked_in: true,
           checked_in_at: existing[0].checked_in_at,
+          attendance_status: existing[0].attendance_status,
           registration: {
             id: registration.id,
             participant_name: registration.participant_name,
@@ -271,7 +321,8 @@ function checkinRoutes(pool, { publicBaseUrl = '' } = {}) {
       } else {
         const checkedInAt = nowSql();
         await connection.execute(
-          'INSERT INTO checkins (activity_id, registration_id, checked_in_at) VALUES (?, ?, ?)',
+          `INSERT INTO checkins (activity_id, registration_id, checked_in_at) VALUES (?, ?, ?)
+           ON DUPLICATE KEY UPDATE checked_in_at = VALUES(checked_in_at), attendance_status = 'present', source = 'scan'`,
           [activity.id, registration.id, checkedInAt],
         );
         await connection.execute(
@@ -283,6 +334,7 @@ function checkinRoutes(pool, { publicBaseUrl = '' } = {}) {
         responseData = {
           already_checked_in: false,
           checked_in_at: checkedInAt,
+          attendance_status: 'present',
           registration: {
             id: registration.id,
             participant_name: registration.participant_name,

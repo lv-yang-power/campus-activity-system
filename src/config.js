@@ -27,6 +27,7 @@ module.exports = {
   port: positiveInteger(process.env.PORT, 3000, 'PORT'),
   production: process.env.NODE_ENV === 'production',
   publicBaseUrl,
+  trustLoopbackProxy: process.env.TRUST_LOOPBACK_PROXY === '1',
   attachmentRoot: process.env.ATTACHMENT_ROOT
     ? path.resolve(__dirname, '..', process.env.ATTACHMENT_ROOT)
     : path.join(__dirname, '..', 'storage', 'attachments'),
